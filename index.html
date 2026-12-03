@@ -1,209 +1,411 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Library Gallery</title>
+  <title>Bookish — Personal Archive</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bookish" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
+    /* Academia Theme Variables */
+    :root, [data-theme="dark"] {
+      --bg-page: #140f0d;
+      --bg-surface: #1f1714;
+      --bg-elevated: #2a201c;
+      --bg-well: #100c0a;
+      --border-subtle: #3d2e27;
+      --text-primary: #f3ead8;
+      --text-secondary: #b8a894;
+      --text-muted: #857463;
+      --accent: #c99649;
+      --accent-hover: #dca858;
+      --accent-contrast: #140f0d;
+      --accent-soft: rgba(201, 150, 73, 0.16);
+      --shelf-grad: linear-gradient(180deg, #120d0b 0%, #241914 100%);
+      --shelf-wood: #472d1e;
+    }
+
+    [data-theme="light"] {
+      --bg-page: #f6f1e7;
+      --bg-surface: #efe6d5;
+      --bg-elevated: #e5d8c1;
+      --bg-well: #dfd1b8;
+      --border-subtle: #cbbba0;
+      --text-primary: #2b211a;
+      --text-secondary: #5c4b3e;
+      --text-muted: #826f5e;
+      --accent: #7c3f2c;
+      --accent-hover: #944c36;
+      --accent-contrast: #fbf7f0;
+      --accent-soft: rgba(124, 63, 44, 0.14);
+      --shelf-grad: linear-gradient(180deg, #e7dcc8 0%, #d8c7ab 100%);
+      --shelf-wood: #8c5a3c;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .font-serif-academia {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .surface-card {
+      background-color: var(--bg-surface);
+      border-color: var(--border-subtle);
+    }
+
+    .elevated-box {
+      background-color: var(--bg-elevated);
+      border-color: var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .well-box {
+      background-color: var(--bg-well);
+      border-color: var(--border-subtle);
+    }
+
+    .text-sec { color: var(--text-secondary); }
+    .text-mut { color: var(--text-muted); }
+    .text-acc { color: var(--accent); }
+
+    .btn-accent {
+      background-color: var(--accent);
+      color: var(--accent-contrast);
+    }
+    .btn-accent:hover {
+      background-color: var(--accent-hover);
+    }
+
     /* Bookshelf & Spine Styling */
     .bookshelf {
       display: flex;
       align-items: flex-end;
       gap: 6px;
       padding: 20px 16px 0 16px;
-      background: linear-gradient(180deg, #1e1b18 0%, #2c2520 100%);
-      border-bottom: 14px solid #4a3525;
-      box-shadow: inset 0 -10px 20px rgba(0,0,0,0.6);
+      background: var(--shelf-grad);
+      border-bottom: 14px solid var(--shelf-wood);
+      box-shadow: inset 0 -10px 20px rgba(0,0,0,0.35);
       overflow-x: auto;
-      min-height: 260px;
+      min-height: 240px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent) var(--bg-well);
     }
     .book-spine {
-      width: 42px;
-      height: 220px;
+      width: 40px;
+      height: 205px;
       border-radius: 3px 3px 0 0;
       cursor: pointer;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
       position: relative;
       overflow: hidden;
       flex-shrink: 0;
-      box-shadow: -2px 0 5px rgba(0,0,0,0.5), inset 2px 0 4px rgba(255,255,255,0.15);
+      box-shadow: -2px 0 5px rgba(0,0,0,0.4), inset 2px 0 4px rgba(255,255,255,0.15);
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    .book-spine:hover {
-      transform: translateY(-10px);
-      box-shadow: 0 10px 15px rgba(0,0,0,0.6);
+    .book-spine:hover, .book-spine.active-spine {
+      transform: translateY(-12px);
+      box-shadow: 0 10px 18px rgba(0, 0, 0, 0.35);
+      outline: 2px solid var(--accent);
     }
     .spine-text {
       writing-mode: vertical-rl;
       text-orientation: mixed;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.05em;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-height: 190px;
+      max-height: 180px;
       padding: 4px;
+    }
+
+    /* Interactive Photo Carousel Styling */
+    .carousel-track {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      padding: 16px calc(50% - 115px) 24px calc(50% - 115px);
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .carousel-track::-webkit-scrollbar {
+      display: none;
+    }
+    .carousel-slide {
+      scroll-snap-align: center;
+      flex: 0 0 230px;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+      transform: scale(0.9);
+      opacity: 0.65;
+    }
+    .carousel-slide.is-centered {
+      transform: scale(1.03);
+      opacity: 1;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
     }
   </style>
 </head>
-<body class="bg-stone-950 text-stone-100 font-sans min-h-screen pb-20">
+<body class="min-h-screen pb-20 select-none">
 
   <!-- Header -->
-  <header class="p-4 bg-stone-900 border-b border-stone-800 flex justify-between items-center sticky top-0 z-10">
-    <div>
-      <h1 class="text-xl font-bold text-amber-400">Personal Archive</h1>
-      <p class="text-xs text-stone-400" id="book-count">0 Books Cataloged</p>
+  <header class="surface-card p-4 border-b sticky top-0 z-20 space-y-3 backdrop-blur-md">
+    <div class="flex justify-between items-center gap-2">
+      <div>
+        <h1 class="font-serif-academia text-2xl font-bold text-acc tracking-tight leading-none">Bookish Archive</h1>
+        <p class="text-xs text-sec mt-1" id="book-count">0 Books Cataloged</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Dark / Light Academia Toggle -->
+        <button onclick="toggleTheme()" id="theme-toggle-btn" title="Switch Academia Theme" class="elevated-box border px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition hover:opacity-90">
+          <span id="theme-icon">📜</span>
+          <span id="theme-label" class="hidden sm:inline">Light Academia</span>
+        </button>
+
+        <!-- Format Filter -->
+        <div class="well-box flex gap-1 p-1 rounded-lg border">
+          <button onclick="setFormatFilter('all')" data-format="all" class="fmt-btn px-2 py-1 rounded-md text-xs font-medium">All</button>
+          <button onclick="setFormatFilter('physical')" data-format="physical" class="fmt-btn px-2 py-1 rounded-md text-xs font-medium">Physical</button>
+          <button onclick="setFormatFilter('digital')" data-format="digital" class="fmt-btn px-2 py-1 rounded-md text-xs font-medium">Digital</button>
+        </div>
+      </div>
     </div>
-    <div class="flex gap-2">
-      <button onclick="setFilter('all')" class="filter-btn px-3 py-1 rounded text-xs bg-amber-600 text-white">All</button>
-      <button onclick="setFilter('physical')" class="filter-btn px-3 py-1 rounded text-xs bg-stone-800 text-stone-300">Physical</button>
-      <button onclick="setFilter('digital')" class="filter-btn px-3 py-1 rounded text-xs bg-stone-800 text-stone-300">Digital</button>
+
+    <!-- Shelf Tag Pills -->
+    <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+      <button onclick="setShelfFilter('all')" data-shelf="all" class="shelf-btn px-3 py-1 rounded-full text-xs font-medium border whitespace-nowrap transition">All Shelves</button>
+      <button onclick="setShelfFilter('TBR')" data-shelf="TBR" class="shelf-btn px-3 py-1 rounded-full text-xs font-medium border whitespace-nowrap transition">📚 TBR</button>
+      <button onclick="setShelfFilter('Read')" data-shelf="Read" class="shelf-btn px-3 py-1 rounded-full text-xs font-medium border whitespace-nowrap transition">✅ Read</button>
+      <button onclick="setShelfFilter('Recently Added')" data-shelf="Recently Added" class="shelf-btn px-3 py-1 rounded-full text-xs font-medium border whitespace-nowrap transition">✨ Recently Added</button>
     </div>
   </header>
 
   <!-- Main Content -->
-  <main class="max-w-4xl mx-auto p-4 space-y-8">
+  <main class="max-w-4xl mx-auto p-4 space-y-6">
 
     <!-- Action Bar -->
     <div class="flex gap-3">
-      <button onclick="openScannerModal()" class="flex-1 bg-amber-600 hover:bg-amber-500 text-white font-semibold py-3 px-4 rounded-xl shadow-lg flex items-center justify-center gap-2 transition">
+      <button onclick="openScannerModal()" class="btn-accent flex-1 active:scale-[0.99] font-semibold py-3 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 transition">
         <span>📷 Scan ISBN Barcode</span>
       </button>
-      <button onclick="openManualModal()" class="bg-stone-800 hover:bg-stone-700 text-stone-200 font-medium py-3 px-4 rounded-xl border border-stone-700 transition">
-        + Manual / Digital
+      <button onclick="openManualModal()" class="elevated-box border active:scale-[0.99] font-medium py-3 px-4 rounded-xl transition hover:opacity-90">
+        + Add Book
       </button>
     </div>
 
-    <!-- Shelf View (Spines) -->
-    <section>
-      <h2 class="text-sm uppercase tracking-wider text-stone-400 mb-2 font-semibold">Shelf View (Tap a Spine to Inspect)</h2>
-      <div id="bookshelf" class="bookshelf rounded-t-xl border border-stone-800">
-        <!-- Spines injected here -->
+    <!-- Interactive Cover Photo Carousel -->
+    <section class="surface-card border rounded-2xl pt-4 pb-3 overflow-hidden relative shadow-sm">
+      <div class="px-4 flex justify-between items-center mb-1">
+        <h2 class="text-xs uppercase tracking-widest text-sec font-semibold">Cover Carousel (Swipe or Tap)</h2>
+        <div class="flex gap-2">
+          <button onclick="stepCarousel(-1)" aria-label="Previous book" class="elevated-box border w-7 h-7 rounded-full flex items-center justify-center text-sm hover:opacity-80">‹</button>
+          <button onclick="stepCarousel(1)" aria-label="Next book" class="elevated-box border w-7 h-7 rounded-full flex items-center justify-center text-sm hover:opacity-80">›</button>
+        </div>
+      </div>
+
+      <!-- Swipeable Track -->
+      <div id="cover-carousel" class="carousel-track" onscroll="handleCarouselScroll()">
+        <!-- Slides injected here -->
+      </div>
+
+      <!-- Pagination Dots -->
+      <div id="carousel-dots" class="flex justify-center items-center gap-1.5 px-4 flex-wrap">
+        <!-- Dots injected here -->
       </div>
     </section>
 
-    <!-- Cover Gallery Grid -->
+    <!-- Shelf View (Spines) -->
     <section>
-      <h2 class="text-sm uppercase tracking-wider text-stone-400 mb-3 font-semibold">Cover Gallery</h2>
-      <div id="cover-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <!-- Cards injected here -->
+      <div class="flex justify-between items-center mb-2">
+        <h2 class="text-xs uppercase tracking-widest text-sec font-semibold">Spine Shelf (Tap to Focus or Inspect)</h2>
+        <span class="text-[11px] text-mut" id="active-shelf-label">Showing: All Shelves</span>
+      </div>
+      <div id="bookshelf" class="bookshelf rounded-t-xl border" style="border-color: var(--border-subtle);">
+        <!-- Spines injected here -->
       </div>
     </section>
 
   </main>
 
   <!-- Add / Scan Modal -->
-  <div id="add-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50 overflow-y-auto">
-    <div class="bg-stone-900 border border-stone-700 rounded-2xl max-w-md w-full p-5 space-y-4 my-8">
+  <div id="add-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50 overflow-y-auto">
+    <div class="surface-card border rounded-2xl max-w-md w-full p-5 space-y-4 my-8 shadow-2xl">
       <div class="flex justify-between items-center">
-        <h3 class="text-lg font-bold text-amber-400" id="modal-title">Add Book</h3>
-        <button onclick="closeAddModal()" class="text-stone-400 hover:text-white text-xl">&times;</button>
+        <h3 class="font-serif-academia text-xl font-bold text-acc">Add Volume to Archive</h3>
+        <button onclick="closeAddModal()" class="text-sec hover:opacity-75 text-2xl leading-none">&times;</button>
       </div>
 
       <!-- Barcode Scanner Viewport -->
       <div id="scanner-container" class="hidden">
         <div id="reader" class="w-full rounded-lg overflow-hidden bg-black"></div>
-        <p class="text-xs text-center text-stone-400 mt-2">Point camera at the back cover ISBN barcode</p>
+        <p class="text-xs text-center text-sec mt-2">Point camera at the back cover ISBN barcode</p>
       </div>
 
       <!-- Book Form -->
       <form id="book-form" onsubmit="saveBook(event)" class="space-y-3">
         <div class="flex gap-2">
-          <input type="text" id="isbn" placeholder="ISBN (e.g. 9780140449136)" class="flex-1 bg-stone-800 border border-stone-700 rounded-lg px-3 py-2 text-sm" />
-          <button type="button" onclick="fetchBookByISBN()" class="bg-stone-700 hover:bg-stone-600 px-3 py-2 rounded-lg text-xs font-semibold">Lookup</button>
+          <input type="text" id="isbn" placeholder="ISBN (e.g. 9780140449136)" class="elevated-box border flex-1 rounded-lg px-3 py-2 text-sm focus:outline-none" />
+          <button type="button" onclick="fetchBookByISBN()" class="btn-accent px-3 py-2 rounded-lg text-xs font-semibold">Lookup</button>
         </div>
 
-        <input type="text" id="title" placeholder="Book Title" required class="w-full bg-stone-800 border border-stone-700 rounded-lg px-3 py-2 text-sm" />
-        <input type="text" id="author" placeholder="Author" required class="w-full bg-stone-800 border border-stone-700 rounded-lg px-3 py-2 text-sm" />
+        <input type="text" id="title" placeholder="Book Title" required class="elevated-box border w-full rounded-lg px-3 py-2 text-sm focus:outline-none" />
+        <input type="text" id="author" placeholder="Author" required class="elevated-box border w-full rounded-lg px-3 py-2 text-sm focus:outline-none" />
 
         <div class="grid grid-cols-2 gap-2">
-          <select id="format" class="bg-stone-800 border border-stone-700 rounded-lg px-3 py-2 text-sm">
-            <option value="physical">Physical Copy</option>
-            <option value="digital">Digital (E-book / Audio)</option>
-          </select>
-          <input type="color" id="spine-color" value="#5c2d16" title="Fallback Spine Color" class="w-full h-9 bg-stone-800 border border-stone-700 rounded-lg cursor-pointer" />
+          <div>
+            <label class="block text-[11px] text-sec mb-1">Format</label>
+            <select id="format" class="elevated-box border w-full rounded-lg px-3 py-2 text-sm">
+              <option value="physical">Physical Copy</option>
+              <option value="digital">Digital (E-book / Audio)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-sec mb-1">Shelf Tag</label>
+            <select id="shelf-tag" class="elevated-box border w-full rounded-lg px-3 py-2 text-sm">
+              <option value="Recently Added">✨ Recently Added</option>
+              <option value="TBR">📚 TBR (To Be Read)</option>
+              <option value="Read">✅ Read</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="elevated-box border flex items-center justify-between px-3 py-2 rounded-lg">
+          <span class="text-xs text-sec">Fallback Spine Color</span>
+          <input type="color" id="spine-color" value="#5c2d16" class="w-10 h-7 bg-transparent border-0 cursor-pointer" />
         </div>
 
         <!-- Custom Photo Uploads for Front, Spine, Back -->
-        <div class="space-y-2 pt-2 border-t border-stone-800">
-          <p class="text-xs text-stone-400 font-medium">Cover & Spine Images (Auto-fetched or Snap Photo):</p>
+        <div class="space-y-2 pt-2 border-t" style="border-color: var(--border-subtle);">
+          <p class="text-xs text-sec font-medium">Cover & Spine Images (Auto-fetched or Snap Photo):</p>
           
-          <label class="block text-xs bg-stone-800 p-2 rounded-lg border border-stone-700 cursor-pointer hover:border-amber-500">
-            <span class="text-amber-400 font-semibold">1. Front Cover:</span> <span id="front-status" class="text-stone-400">Auto from ISBN or tap to upload</span>
+          <label class="elevated-box border block text-xs p-2.5 rounded-lg cursor-pointer hover:opacity-90">
+            <span class="text-acc font-semibold">1. Front Cover:</span> <span id="front-status" class="text-sec">Auto from ISBN or tap to upload</span>
             <input type="file" accept="image/*" capture="environment" onchange="handleImageUpload(event, 'front')" class="hidden" />
           </label>
 
-          <label class="block text-xs bg-stone-800 p-2 rounded-lg border border-stone-700 cursor-pointer hover:border-amber-500">
-            <span class="text-amber-400 font-semibold">2. Spine Photo:</span> <span id="spine-status" class="text-stone-400">Tap to snap/upload spine</span>
+          <label class="elevated-box border block text-xs p-2.5 rounded-lg cursor-pointer hover:opacity-90">
+            <span class="text-acc font-semibold">2. Spine Photo:</span> <span id="spine-status" class="text-sec">Tap to snap/upload spine</span>
             <input type="file" accept="image/*" capture="environment" onchange="handleImageUpload(event, 'spine')" class="hidden" />
           </label>
 
-          <label class="block text-xs bg-stone-800 p-2 rounded-lg border border-stone-700 cursor-pointer hover:border-amber-500">
-            <span class="text-amber-400 font-semibold">3. Back Cover:</span> <span id="back-status" class="text-stone-400">Tap to snap/upload back</span>
+          <label class="elevated-box border block text-xs p-2.5 rounded-lg cursor-pointer hover:opacity-90">
+            <span class="text-acc font-semibold">3. Back Cover:</span> <span id="back-status" class="text-sec">Tap to snap/upload back</span>
             <input type="file" accept="image/*" capture="environment" onchange="handleImageUpload(event, 'back')" class="hidden" />
           </label>
         </div>
 
-        <button type="submit" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-2.5 rounded-xl mt-2">Save to Gallery</button>
+        <button type="submit" class="btn-accent w-full font-bold py-2.5 rounded-xl mt-2 shadow">Save to Archive</button>
       </form>
     </div>
   </div>
 
-  <!-- 3-View Book Inspector Modal (Front, Spine, Back) -->
-  <div id="inspect-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md hidden items-center justify-center p-4 z-50">
-    <div class="bg-stone-900 border border-stone-700 rounded-2xl max-w-2xl w-full p-6 space-y-5">
-      <div class="flex justify-between items-start">
+  <!-- 3-View Book Inspector Modal (Front, Spine, Back + Shelf Switcher) -->
+  <div id="inspect-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md hidden items-center justify-center p-4 z-50">
+    <div class="surface-card border rounded-2xl max-w-2xl w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-start gap-3">
         <div>
-          <span id="inspect-badge" class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-amber-900/60 text-amber-300 border border-amber-700/50">Physical</span>
-          <h3 id="inspect-title" class="text-xl font-bold text-white mt-1">Book Title</h3>
-          <p id="inspect-author" class="text-sm text-stone-400">Author Name</p>
+          <div class="flex items-center gap-2">
+            <span id="inspect-badge" class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded font-semibold" style="background-color: var(--accent-soft); color: var(--accent); border: 1px solid var(--border-subtle);">Physical</span>
+            <span id="inspect-shelf-badge" class="elevated-box border text-[10px] uppercase tracking-wider px-2 py-0.5 rounded text-sec">TBR</span>
+          </div>
+          <h3 id="inspect-title" class="font-serif-academia text-2xl font-bold mt-1.5 leading-tight">Book Title</h3>
+          <p id="inspect-author" class="text-xs text-sec">Author Name</p>
         </div>
-        <button onclick="closeInspectModal()" class="text-stone-400 hover:text-white text-2xl">&times;</button>
+        <button onclick="closeInspectModal()" class="text-sec hover:opacity-75 text-2xl leading-none">&times;</button>
+      </div>
+
+      <!-- Quick Shelf Tag Changer -->
+      <div class="well-box border p-3 rounded-xl flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs text-sec font-medium">Move to Shelf:</span>
+        <div class="flex gap-1.5">
+          <button type="button" onclick="updateBookShelf('TBR')" class="elevated-box border px-2.5 py-1 rounded-lg text-xs hover:opacity-80">📚 TBR</button>
+          <button type="button" onclick="updateBookShelf('Read')" class="elevated-box border px-2.5 py-1 rounded-lg text-xs hover:opacity-80">✅ Read</button>
+          <button type="button" onclick="updateBookShelf('Recently Added')" class="elevated-box border px-2.5 py-1 rounded-lg text-xs hover:opacity-80">✨ Recently Added</button>
+        </div>
       </div>
 
       <!-- Panoramic 3-Angle View: Back | Spine | Front -->
-      <div class="bg-stone-950 p-4 rounded-xl border border-stone-800">
-        <p class="text-xs text-center text-stone-500 mb-3">Full Jacket View (Back Cover • Spine • Front Cover)</p>
-        <div class="flex justify-center items-center gap-2 h-64">
+      <div class="well-box border p-4 rounded-xl">
+        <p class="text-[11px] text-center text-mut mb-3">Full Jacket View (Back Cover • Spine • Front Cover)</p>
+        <div class="flex justify-center items-center gap-2 h-60">
           <!-- Back Cover -->
-          <div class="w-40 h-full bg-stone-800 rounded-l-md overflow-hidden border border-stone-700 flex items-center justify-center relative">
+          <div class="elevated-box border w-36 sm:w-40 h-full rounded-l-md overflow-hidden flex items-center justify-center relative">
             <img id="inspect-back" class="w-full h-full object-cover hidden" />
-            <span id="inspect-back-placeholder" class="text-xs text-stone-500 text-center px-2">No Back Cover Photo</span>
+            <span id="inspect-back-placeholder" class="text-xs text-mut text-center px-2">No Back Cover Photo</span>
           </div>
           <!-- Spine -->
-          <div id="inspect-spine-box" class="w-10 h-full bg-amber-900 overflow-hidden border-y border-stone-600 flex items-center justify-center relative shadow-inner">
+          <div id="inspect-spine-box" class="w-9 sm:w-10 h-full overflow-hidden border-y flex items-center justify-center relative shadow-inner" style="border-color: var(--border-subtle);">
             <img id="inspect-spine" class="w-full h-full object-cover hidden" />
-            <span id="inspect-spine-text" class="spine-text text-white text-[10px]">Title</span>
+            <span id="inspect-spine-text" class="spine-text text-stone-100 text-[11px]">Title</span>
           </div>
           <!-- Front Cover -->
-          <div class="w-40 h-full bg-stone-800 rounded-r-md overflow-hidden border border-stone-700 flex items-center justify-center relative">
+          <div class="elevated-box border w-36 sm:w-40 h-full rounded-r-md overflow-hidden flex items-center justify-center relative">
             <img id="inspect-front" class="w-full h-full object-cover hidden" />
-            <span id="inspect-front-placeholder" class="text-xs text-stone-500 text-center px-2">No Front Cover</span>
+            <span id="inspect-front-placeholder" class="text-xs text-mut text-center px-2">No Front Cover</span>
           </div>
         </div>
       </div>
 
-      <div class="flex justify-between items-center text-xs text-stone-400">
+      <div class="flex justify-between items-center text-xs text-sec">
         <span id="inspect-isbn">ISBN: —</span>
-        <button onclick="deleteCurrentBook()" class="text-red-400 hover:text-red-300">Delete Book</button>
+        <button onclick="deleteCurrentBook()" class="text-red-500 hover:underline font-medium">Delete Book</button>
       </div>
     </div>
   </div>
 
   <script>
-    // State & Storage (Uses localStorage for prototype; swap to IndexedDB/Dexie for 100+ high-res photos)
     let library = JSON.parse(localStorage.getItem('my_book_archive') || '[]');
-    let currentFilter = 'all';
+    let currentFormat = 'all';
+    let currentShelf = 'all';
     let html5QrcodeScanner = null;
     let tempImages = { front: '', spine: '', back: '' };
     let activeInspectId = null;
+    let activeCarouselIndex = 0;
 
-    // Seed sample book if empty
+    // Theme Management (Dark Academia & Light Academia)
+    let currentTheme = localStorage.getItem('bookish_theme') || 'dark';
+    function applyTheme(theme) {
+      currentTheme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('bookish_theme', theme);
+      const icon = document.getElementById('theme-icon');
+      const label = document.getElementById('theme-label');
+      if (theme === 'dark') {
+        icon.innerText = '📜';
+        label.innerText = 'Light Academia';
+      } else {
+        icon.innerText = '🕯️';
+        label.innerText = 'Dark Academia';
+      }
+      refreshFilterButtonStyles();
+      renderLibrary();
+    }
+
+    function toggleTheme() {
+      applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+    }
+
+    // Migrate older entries without a shelf property & seed starter example if empty
     if (library.length === 0) {
       library.push({
         id: 'sample-1',
@@ -211,12 +413,20 @@
         title: 'Crime and Punishment',
         author: 'Fyodor Dostoevsky',
         format: 'physical',
-        spineColor: '#3b2f2f',
+        shelf: 'TBR',
+        addedAt: Date.now(),
+        spineColor: '#3b241c',
         front: 'https://covers.openlibrary.org/b/isbn/9780140449136-L.jpg',
         spine: '',
         back: ''
       });
       saveToStorage();
+    } else {
+      library = library.map(book => ({
+        shelf: 'Recently Added',
+        addedAt: Date.now(),
+        ...book
+      }));
     }
 
     function saveToStorage() {
@@ -239,8 +449,8 @@
           stopScanner();
           fetchBookByISBN();
         },
-        (errorMessage) => { /* ignore frame scan misses */ }
-      ).catch(err => console.warn("Camera access requires HTTPS or localhost:", err));
+        () => {}
+      ).catch(err => console.warn("Camera access requires HTTPS:", err));
     }
 
     function openManualModal() {
@@ -280,14 +490,14 @@
             document.getElementById('front-status').innerText = 'Fetched from Open Library ✓';
           }
         } else {
-          alert('ISBN not found in Open Library—you can enter the details manually.');
+          alert('ISBN not found in Open Library—enter the title and author manually.');
         }
       } catch (e) {
         console.error(e);
       }
     }
 
-    // Compress & Convert Uploaded/Captured Photos to Base64
+    // Compress & Convert Uploaded/Captured Photos
     function handleImageUpload(event, side) {
       const file = event.target.files[0];
       if (!file) return;
@@ -319,12 +529,15 @@
         title: document.getElementById('title').value,
         author: document.getElementById('author').value,
         format: document.getElementById('format').value,
+        shelf: document.getElementById('shelf-tag').value,
+        addedAt: Date.now(),
         spineColor: document.getElementById('spine-color').value,
         front: tempImages.front,
         spine: tempImages.spine,
         back: tempImages.back
       };
       library.unshift(newBook);
+      activeCarouselIndex = 0;
       saveToStorage();
       closeAddModal();
     }
@@ -337,27 +550,76 @@
       document.getElementById('back-status').innerText = 'Tap to snap/upload back';
     }
 
-    // Render Shelf & Grid
-    function setFilter(filter) {
-      currentFilter = filter;
+    // Filters & Theme-Aware Pill Styling
+    function refreshFilterButtonStyles() {
+      document.querySelectorAll('.fmt-btn').forEach(btn => {
+        const active = btn.dataset.format === currentFormat;
+        btn.style.backgroundColor = active ? 'var(--accent)' : 'transparent';
+        btn.style.color = active ? 'var(--accent-contrast)' : 'var(--text-secondary)';
+      });
+
+      document.querySelectorAll('.shelf-btn').forEach(btn => {
+        const active = btn.dataset.shelf === currentShelf;
+        btn.style.backgroundColor = active ? 'var(--accent-soft)' : 'var(--bg-elevated)';
+        btn.style.color = active ? 'var(--accent)' : 'var(--text-secondary)';
+        btn.style.borderColor = active ? 'var(--accent)' : 'var(--border-subtle)';
+      });
+    }
+
+    function setFormatFilter(format) {
+      currentFormat = format;
+      activeCarouselIndex = 0;
+      refreshFilterButtonStyles();
       renderLibrary();
     }
 
+    function setShelfFilter(shelf) {
+      currentShelf = shelf;
+      document.getElementById('active-shelf-label').innerText = `Showing: ${shelf === 'all' ? 'All Shelves' : shelf}`;
+      activeCarouselIndex = 0;
+      refreshFilterButtonStyles();
+      renderLibrary();
+    }
+
+    function getFilteredBooks() {
+      const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+      return library.filter(b => {
+        const formatMatch = currentFormat === 'all' || b.format === currentFormat;
+        if (!formatMatch) return false;
+        if (currentShelf === 'all') return true;
+        if (currentShelf === 'Recently Added') {
+          return b.shelf === 'Recently Added' || (Date.now() - (b.addedAt || 0) < sevenDaysMs);
+        }
+        return b.shelf === currentShelf;
+      });
+    }
+
+    // Render Carousel & Shelf
     function renderLibrary() {
-      const filtered = library.filter(b => currentFilter === 'all' || b.format === currentFilter);
-      document.getElementById('book-count').innerText = `${filtered.length} Books Cataloged`;
+      const filtered = getFilteredBooks();
+      document.getElementById('book-count').innerText = `${filtered.length} Volume${filtered.length === 1 ? '' : 's'} Shown (${library.length} Total)`;
 
       const shelf = document.getElementById('bookshelf');
-      const grid = document.getElementById('cover-grid');
+      const carousel = document.getElementById('cover-carousel');
+      const dots = document.getElementById('carousel-dots');
       shelf.innerHTML = '';
-      grid.innerHTML = '';
+      carousel.innerHTML = '';
+      dots.innerHTML = '';
 
-      filtered.forEach(book => {
+      if (filtered.length === 0) {
+        carousel.innerHTML = `<div class="w-full py-12 text-center text-sm text-sec">No volumes on this shelf yet. Tap "+ Add Book" or "Scan ISBN Barcode" to catalog one.</div>`;
+        return;
+      }
+
+      filtered.forEach((book, idx) => {
         // 1. Render Spine on Bookshelf
         const spineEl = document.createElement('div');
-        spineEl.className = 'book-spine';
+        spineEl.className = `book-spine ${idx === activeCarouselIndex ? 'active-spine' : ''}`;
         spineEl.style.backgroundColor = book.spineColor;
-        spineEl.onclick = () => inspectBook(book.id);
+        spineEl.onclick = () => {
+          scrollToSlide(idx);
+          inspectBook(book.id);
+        };
 
         if (book.spine) {
           spineEl.innerHTML = `<img src="${book.spine}" class="w-full h-full object-cover" alt="${book.title}" />`;
@@ -366,29 +628,93 @@
         }
         shelf.appendChild(spineEl);
 
-        // 2. Render Card in Gallery Grid
-        const card = document.createElement('div');
-        card.className = 'bg-stone-900 border border-stone-800 rounded-xl overflow-hidden cursor-pointer hover:border-amber-500/60 transition flex flex-col';
-        card.onclick = () => inspectBook(book.id);
-        card.innerHTML = `
-          <div class="aspect-[2/3] bg-stone-800 relative">
+        // 2. Render Carousel Slide
+        const slide = document.createElement('div');
+        slide.className = `carousel-slide elevated-box border rounded-2xl overflow-hidden shadow-lg cursor-pointer flex flex-col ${idx === activeCarouselIndex ? 'is-centered' : ''}`;
+        slide.onclick = () => {
+          if (idx !== activeCarouselIndex) {
+            scrollToSlide(idx);
+          } else {
+            inspectBook(book.id);
+          }
+        };
+
+        const shelfTagLabel = book.shelf || 'Recently Added';
+        slide.innerHTML = `
+          <div class="well-box aspect-[2/3] relative">
             ${book.front 
-              ? `<img src="${book.front}" class="w-full h-full object-cover" />` 
-              : `<div class="w-full h-full flex items-center justify-center p-3 text-center text-xs text-stone-400">${book.title}</div>`}
-            <span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded bg-black/70 text-amber-300 backdrop-blur-sm">
+              ? `<img src="${book.front}" class="w-full h-full object-cover" alt="${book.title}" />` 
+              : `<div class="font-serif-academia w-full h-full flex items-center justify-center p-4 text-center text-base font-bold text-sec">${book.title}</div>`}
+            <span class="absolute top-2.5 left-2.5 text-[10px] font-semibold px-2.5 py-0.5 rounded-full backdrop-blur-md shadow-sm" style="background-color: var(--bg-surface); color: var(--accent); border: 1px solid var(--border-subtle);">
+              ${shelfTagLabel}
+            </span>
+            <span class="absolute top-2.5 right-2.5 text-[10px] px-2 py-0.5 rounded-full bg-black/70 text-stone-100 backdrop-blur-sm">
               ${book.format}
             </span>
           </div>
-          <div class="p-3">
-            <h4 class="font-semibold text-sm truncate">${book.title}</h4>
-            <p class="text-xs text-stone-400 truncate">${book.author}</p>
+          <div class="p-3 surface-card">
+            <h4 class="font-serif-academia font-bold text-base truncate leading-snug">${book.title}</h4>
+            <p class="text-xs text-sec truncate">${book.author}</p>
+            <p class="text-[10px] text-acc mt-1.5 font-medium">Tap centered cover to inspect jacket →</p>
           </div>
         `;
-        grid.appendChild(card);
+        carousel.appendChild(slide);
+
+        // 3. Pagination Dot
+        const dot = document.createElement('button');
+        dot.style.backgroundColor = idx === activeCarouselIndex ? 'var(--accent)' : 'var(--border-subtle)';
+        dot.className = `h-1.5 rounded-full transition-all ${idx === activeCarouselIndex ? 'w-5' : 'w-1.5'}`;
+        dot.onclick = () => scrollToSlide(idx);
+        dots.appendChild(dot);
       });
     }
 
-    // 3-View Inspector (Back | Spine | Front)
+    function handleCarouselScroll() {
+      const carousel = document.getElementById('cover-carousel');
+      const slides = carousel.querySelectorAll('.carousel-slide');
+      if (!slides.length) return;
+
+      const center = carousel.scrollLeft + carousel.offsetWidth / 2;
+      let closestIdx = 0;
+      let minDiff = Infinity;
+
+      slides.forEach((slide, i) => {
+        const slideCenter = slide.offsetLeft + slide.offsetWidth / 2;
+        const diff = Math.abs(center - slideCenter);
+        if (diff < minDiff) {
+          minDiff = diff;
+          closestIdx = i;
+        }
+      });
+
+      if (closestIdx !== activeCarouselIndex) {
+        activeCarouselIndex = closestIdx;
+        slides.forEach((s, i) => s.classList.toggle('is-centered', i === activeCarouselIndex));
+        document.querySelectorAll('#bookshelf .book-spine').forEach((sp, i) => sp.classList.toggle('active-spine', i === activeCarouselIndex));
+        document.querySelectorAll('#carousel-dots button').forEach((d, i) => {
+          d.style.backgroundColor = i === activeCarouselIndex ? 'var(--accent)' : 'var(--border-subtle)';
+          d.className = `h-1.5 rounded-full transition-all ${i === activeCarouselIndex ? 'w-5' : 'w-1.5'}`;
+        });
+      }
+    }
+
+    function scrollToSlide(index) {
+      const carousel = document.getElementById('cover-carousel');
+      const slides = carousel.querySelectorAll('.carousel-slide');
+      if (!slides[index]) return;
+      const target = slides[index];
+      const left = target.offsetLeft - (carousel.offsetWidth / 2) + (target.offsetWidth / 2);
+      carousel.scrollTo({ left, behavior: 'smooth' });
+    }
+
+    function stepCarousel(dir) {
+      const total = getFilteredBooks().length;
+      if (!total) return;
+      const next = (activeCarouselIndex + dir + total) % total;
+      scrollToSlide(next);
+    }
+
+    // 3-View Inspector (Back | Spine | Front + Shelf Tag Editor)
     function inspectBook(id) {
       const book = library.find(b => b.id === id);
       if (!book) return;
@@ -397,6 +723,7 @@
       document.getElementById('inspect-title').innerText = book.title;
       document.getElementById('inspect-author').innerText = book.author;
       document.getElementById('inspect-badge').innerText = book.format;
+      document.getElementById('inspect-shelf-badge').innerText = book.shelf || 'Recently Added';
       document.getElementById('inspect-isbn').innerText = `ISBN: ${book.isbn || 'N/A'}`;
 
       // Front
@@ -422,17 +749,27 @@
       document.getElementById('inspect-modal').classList.replace('hidden', 'flex');
     }
 
+    function updateBookShelf(newShelf) {
+      const book = library.find(b => b.id === activeInspectId);
+      if (!book) return;
+      book.shelf = newShelf;
+      document.getElementById('inspect-shelf-badge').innerText = newShelf;
+      saveToStorage();
+    }
+
     function closeInspectModal() {
       document.getElementById('inspect-modal').classList.replace('flex', 'hidden');
     }
 
     function deleteCurrentBook() {
       library = library.filter(b => b.id !== activeInspectId);
+      activeCarouselIndex = 0;
       saveToStorage();
       closeInspectModal();
     }
 
-    renderLibrary();
+    // Initialize saved theme and render
+    applyTheme(currentTheme);
   </script>
 </body>
 </html>
