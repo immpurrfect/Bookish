@@ -10,6 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="Bookish" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <script src="https://unpkg.com/dexie@4/dist/dexie.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -201,7 +202,7 @@
     <div class="flex justify-between items-center gap-2">
       <div>
         <h1 class="font-serif-academia text-2xl font-bold text-acc tracking-tight leading-none">Bookish Archive</h1>
-        <p class="text-xs text-sec mt-1" id="book-count">0 Volumes Cataloged</p>
+        <p class="text-xs text-sec mt-1" id="book-count">Loading IndexedDB...</p>
       </div>
 
       <div class="flex items-center gap-2">
@@ -211,19 +212,18 @@
           <span id="theme-label" class="hidden sm:inline">Light Academia</span>
         </button>
 
-        <!-- Format Filter -->
+        <!-- Format Code Filter (All / HC / PB / EB) -->
         <div class="well-box flex gap-1 p-1 rounded-lg border">
           <button onclick="setFormatFilter('all')" data-format="all" class="fmt-btn px-2 py-1 rounded-md text-xs font-medium">All</button>
-          <button onclick="setFormatFilter('physical')" data-format="physical" class="fmt-btn px-2 py-1 rounded-md text-xs font-medium">Physical</button>
-          <button onclick="setFormatFilter('digital')" data-format="digital" class="fmt-btn px-2 py-1 rounded-md text-xs font-medium">Digital</button>
+          <button onclick="setFormatFilter('HC')" data-format="HC" title="Hardcover" class="fmt-btn px-2 py-1 rounded-md text-xs font-semibold">HC</button>
+          <button onclick="setFormatFilter('PB')" data-format="PB" title="Paperback" class="fmt-btn px-2 py-1 rounded-md text-xs font-semibold">PB</button>
+          <button onclick="setFormatFilter('EB')" data-format="EB" title="E-book / Digital" class="fmt-btn px-2 py-1 rounded-md text-xs font-semibold">EB</button>
         </div>
       </div>
     </div>
 
     <!-- Household User Profile Switcher -->
-    <div class="flex items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar" id="user-bar">
-      <!-- User profile pills injected here -->
-    </div>
+    <div class="flex items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar" id="user-bar"></div>
 
     <!-- Shelf Tag Pills -->
     <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
@@ -257,15 +257,8 @@
         </div>
       </div>
 
-      <!-- Swipeable Track -->
-      <div id="cover-carousel" class="carousel-track" onscroll="handleCarouselScroll()">
-        <!-- Slides injected here -->
-      </div>
-
-      <!-- Pagination Dots -->
-      <div id="carousel-dots" class="flex justify-center items-center gap-1.5 px-4 flex-wrap">
-        <!-- Dots injected here -->
-      </div>
+      <div id="cover-carousel" class="carousel-track" onscroll="handleCarouselScroll()"></div>
+      <div id="carousel-dots" class="flex justify-center items-center gap-1.5 px-4 flex-wrap"></div>
     </section>
 
     <!-- Shelf View (Spines) -->
@@ -274,9 +267,7 @@
         <h2 class="text-xs uppercase tracking-widest text-sec font-semibold">Spine Shelf (Tap to Focus or Inspect)</h2>
         <span class="text-[11px] text-mut" id="active-shelf-label">Showing: All Shelves</span>
       </div>
-      <div id="bookshelf" class="bookshelf rounded-t-xl border" style="border-color: var(--border-subtle);">
-        <!-- Spines injected here -->
-      </div>
+      <div id="bookshelf" class="bookshelf rounded-t-xl border" style="border-color: var(--border-subtle);"></div>
     </section>
 
   </main>
@@ -292,13 +283,11 @@
         <button type="button" onclick="closeCropModal()" class="text-sec hover:opacity-75 text-2xl leading-none">&times;</button>
       </div>
 
-      <!-- Interactive Framing Stage -->
       <div class="crop-stage" id="crop-stage" onpointerdown="startCropDrag(event)" onpointermove="moveCropDrag(event)" onpointerup="endCropDrag()" onpointercancel="endCropDrag()">
         <img id="crop-preview-img" alt="Crop preview" class="max-w-none select-none pointer-events-none" />
         <div id="crop-frame" class="crop-frame ratio-cover"></div>
       </div>
 
-      <!-- Zoom & Fit Controls -->
       <div class="well-box border p-3 rounded-xl space-y-2.5">
         <div class="flex items-center justify-between gap-3">
           <span class="text-xs text-sec font-medium">Zoom</span>
@@ -376,8 +365,9 @@
           <div>
             <label class="block text-[11px] text-sec mb-1">Format</label>
             <select id="format" class="elevated-box border w-full rounded-lg px-2.5 py-2 text-sm">
-              <option value="physical">Physical</option>
-              <option value="digital">Digital</option>
+              <option value="HC">HC — Hardcover</option>
+              <option value="PB">PB — Paperback</option>
+              <option value="EB">EB — E-book / Digital</option>
             </select>
           </div>
           <div>
@@ -390,9 +380,16 @@
           </div>
         </div>
 
-        <div class="elevated-box border flex items-center justify-between px-3 py-2 rounded-lg">
-          <span class="text-xs text-sec">Fallback Spine Color</span>
-          <input type="color" id="spine-color" value="#5c2d16" class="w-10 h-7 bg-transparent border-0 cursor-pointer" />
+        <!-- Auto-Matched Fallback Spine Color -->
+        <div class="elevated-box border flex items-center justify-between gap-2 px-3 py-2 rounded-lg">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="spine-swatch-preview" class="w-4 h-7 rounded-sm border shrink-0 shadow-inner" style="background-color: #5c2d16; border-color: var(--border-subtle);"></span>
+            <div class="truncate">
+              <span class="text-xs text-sec block leading-tight">Fallback Spine Color</span>
+              <span id="spine-color-hint" class="text-[10px] text-mut block truncate">Matches front cover automatically</span>
+            </div>
+          </div>
+          <input type="color" id="spine-color" value="#5c2d16" oninput="syncSpineColorUI(this.value, 'Manual override')" class="w-10 h-7 bg-transparent border-0 cursor-pointer shrink-0" />
         </div>
 
         <!-- Custom Photo Uploads with Aspect Ratio Targets -->
@@ -439,7 +436,7 @@
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <span id="inspect-owner-badge" class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded font-semibold" style="background-color: var(--accent-soft); color: var(--accent); border: 1px solid var(--border-subtle);">📖 My Library</span>
-            <span id="inspect-badge" class="elevated-box border text-[10px] uppercase tracking-wider px-2 py-0.5 rounded text-sec">Physical</span>
+            <span id="inspect-badge" class="elevated-box border text-[10px] uppercase tracking-wider px-2 py-0.5 rounded text-sec">HC · Hardcover</span>
             <span id="inspect-shelf-badge" class="elevated-box border text-[10px] uppercase tracking-wider px-2 py-0.5 rounded text-sec">TBR</span>
           </div>
           <h3 id="inspect-title" class="font-serif-academia text-2xl font-bold mt-1.5 leading-tight">Book Title</h3>
@@ -494,29 +491,42 @@
   </div>
 
   <script>
-    // Aspect Ratio Specifications per Book Side
+    // Format Code Definitions (HC = Hardcover, PB = Paperback, EB = E-book / Digital)
+    const FORMAT_META = {
+      HC: { code: 'HC', full: 'Hardcover' },
+      PB: { code: 'PB', full: 'Paperback' },
+      EB: { code: 'EB', full: 'E-book / Digital' }
+    };
+
+    function normalizeFormatCode(fmt) {
+      const upper = String(fmt || '').toUpperCase();
+      if (FORMAT_META[upper]) return upper;
+      if (upper === 'DIGITAL' || upper === 'EBOOK' || upper === 'E-BOOK') return 'EB';
+      if (upper === 'PAPERBACK') return 'PB';
+      return 'HC';
+    }
+
+    // IndexedDB Wrapper via Dexie.js
+    const db = new Dexie('BookishArchiveDB');
+    db.version(1).stores({
+      users: '&id, name',
+      books: '&id, ownerId, shelf, format, addedAt'
+    });
+
     const RATIO_SPECS = {
       front: { label: 'Front Cover', ratio: 2 / 3, ratioText: '2:3 Portrait Cover', outW: 600, outH: 900, frameClass: 'ratio-cover' },
       back:  { label: 'Back Cover',  ratio: 2 / 3, ratioText: '2:3 Portrait Back',  outW: 600, outH: 900, frameClass: 'ratio-cover' },
       spine: { label: 'Book Spine',  ratio: 1 / 5, ratioText: '1:5 Narrow Spine',   outW: 180, outH: 900, frameClass: 'ratio-spine' }
     };
 
-    // Household Users State
-    let users = JSON.parse(localStorage.getItem('bookish_users') || 'null');
-    if (!users || !Array.isArray(users) || users.length === 0) {
-      users = [
-        { id: 'user-1', name: 'My Library', icon: '🕯️', theme: 'dark' },
-        { id: 'user-2', name: 'Partner', icon: '📖', theme: 'light' }
-      ];
-      localStorage.setItem('bookish_users', JSON.stringify(users));
-    }
+    const DEFAULT_USERS = [
+      { id: 'user-1', name: 'My Library', icon: '🕯️', theme: 'dark' },
+      { id: 'user-2', name: 'Partner', icon: '📖', theme: 'light' }
+    ];
 
-    let activeUserId = localStorage.getItem('bookish_active_user') || users[0].id;
-    if (activeUserId !== 'all' && !users.some(u => u.id === activeUserId)) {
-      activeUserId = users[0].id;
-    }
-
-    let library = JSON.parse(localStorage.getItem('my_book_archive') || '[]');
+    let users = [...DEFAULT_USERS];
+    let activeUserId = localStorage.getItem('bookish_active_user') || DEFAULT_USERS[0].id;
+    let library = [];
     let currentFormat = 'all';
     let currentShelf = 'all';
     let html5QrcodeScanner = null;
@@ -535,7 +545,171 @@
     let cropLastY = 0;
 
     let currentTheme = localStorage.getItem('bookish_theme') || 'dark';
-    function applyTheme(theme) {
+
+    async function initDatabaseAndApp() {
+      const existingUsersCount = await db.users.count();
+      const existingBooksCount = await db.books.count();
+
+      const legacyUsersRaw = localStorage.getItem('bookish_users');
+      const legacyBooksRaw = localStorage.getItem('my_book_archive');
+
+      if (existingUsersCount === 0) {
+        let initialUsers = DEFAULT_USERS;
+        if (legacyUsersRaw) {
+          try {
+            const parsed = JSON.parse(legacyUsersRaw);
+            if (Array.isArray(parsed) && parsed.length > 0) initialUsers = parsed;
+          } catch (_) {}
+        }
+        await db.users.bulkPut(initialUsers);
+      }
+
+      users = await db.users.toArray();
+      if (!users.length) {
+        users = [...DEFAULT_USERS];
+        await db.users.bulkPut(users);
+      }
+
+      if (activeUserId !== 'all' && !users.some(u => u.id === activeUserId)) {
+        activeUserId = users[0].id;
+        localStorage.setItem('bookish_active_user', activeUserId);
+      }
+
+      if (existingBooksCount === 0) {
+        let legacyBooks = [];
+        if (legacyBooksRaw) {
+          try {
+            const parsed = JSON.parse(legacyBooksRaw);
+            if (Array.isArray(parsed)) legacyBooks = parsed;
+          } catch (_) {}
+        }
+
+        if (legacyBooks.length > 0) {
+          const migrated = legacyBooks.map(book => ({
+            ownerId: users[0].id,
+            shelf: 'Recently Added',
+            addedAt: Date.now(),
+            ...book,
+            format: normalizeFormatCode(book.format)
+          }));
+          await db.books.bulkPut(migrated);
+        } else {
+          await db.books.put({
+            id: 'sample-1',
+            ownerId: users[0].id,
+            isbn: '9780140449136',
+            title: 'Crime and Punishment',
+            author: 'Fyodor Dostoevsky',
+            format: 'PB',
+            shelf: 'TBR',
+            addedAt: Date.now(),
+            spineColor: '#3b241c',
+            front: 'https://covers.openlibrary.org/b/isbn/9780140449136-L.jpg',
+            spine: '',
+            back: ''
+          });
+        }
+      } else {
+        const currentStored = await db.books.toArray();
+        const needsFormatUpgrade = currentStored.filter(b => !FORMAT_META[b.format]);
+        for (const item of needsFormatUpgrade) {
+          await db.books.put({ ...item, format: normalizeFormatCode(item.format) });
+        }
+      }
+
+      await reloadBooksFromDB();
+      const initialUser = users.find(u => u.id === activeUserId);
+      await applyTheme((initialUser && initialUser.theme) ? initialUser.theme : currentTheme);
+    }
+
+    async function reloadBooksFromDB() {
+      const allBooks = await db.books.toArray();
+      library = allBooks
+        .map(b => ({ ...b, format: normalizeFormatCode(b.format) }))
+        .sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+    }
+
+    // Spine Color Sync & Front-Cover Dominant Color Extraction
+    function syncSpineColorUI(hex, hintText) {
+      const input = document.getElementById('spine-color');
+      const swatch = document.getElementById('spine-swatch-preview');
+      const hint = document.getElementById('spine-color-hint');
+      if (input && hex) input.value = hex;
+      if (swatch && hex) swatch.style.backgroundColor = hex;
+      if (hint && hintText) hint.innerText = hintText;
+    }
+
+    function rgbToHex(r, g, b) {
+      const clamp = v => Math.max(0, Math.min(255, Math.round(v)));
+      return '#' + [clamp(r), clamp(g), clamp(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+    }
+
+    function extractDominantColorFromSrc(src) {
+      if (!src) return Promise.resolve(null);
+      return new Promise(resolve => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            const size = 48;
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, size, size);
+            const data = ctx.getImageData(0, 0, size, size).data;
+
+            const buckets = new Map();
+            for (let i = 0; i < data.length; i += 4) {
+              const a = data[i + 3];
+              if (a < 128) continue;
+              const r = data[i];
+              const g = data[i + 1];
+              const b = data[i + 2];
+              const key = `${r >> 4},${g >> 4},${b >> 4}`;
+              const entry = buckets.get(key) || { count: 0, rSum: 0, gSum: 0, bSum: 0 };
+              entry.count += 1;
+              entry.rSum += r;
+              entry.gSum += g;
+              entry.bSum += b;
+              buckets.set(key, entry);
+            }
+
+            let best = null;
+            for (const entry of buckets.values()) {
+              if (!best || entry.count > best.count) best = entry;
+            }
+            if (!best || best.count === 0) {
+              resolve(null);
+              return;
+            }
+
+            const avgR = best.rSum / best.count;
+            const avgG = best.gSum / best.count;
+            const avgB = best.bSum / best.count;
+            const luminance = 0.2126 * avgR + 0.7152 * avgG + 0.0722 * avgB;
+            const scale = luminance > 165 ? 0.62 : luminance < 45 ? 1.35 : 0.92;
+
+            resolve(rgbToHex(avgR * scale, avgG * scale, avgB * scale));
+          } catch (err) {
+            resolve(null);
+          }
+        };
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    async function matchSpineColorToFrontCover(frontSrc) {
+      const matchedHex = await extractDominantColorFromSrc(frontSrc);
+      if (matchedHex) {
+        syncSpineColorUI(matchedHex, `Matched to front cover (${matchedHex})`);
+      } else {
+        syncSpineColorUI(document.getElementById('spine-color').value, 'Using current spine color');
+      }
+    }
+
+    async function applyTheme(theme) {
       currentTheme = theme;
       document.documentElement.setAttribute('data-theme', theme);
       localStorage.setItem('bookish_theme', theme);
@@ -543,7 +717,7 @@
       const activeUser = users.find(u => u.id === activeUserId);
       if (activeUser) {
         activeUser.theme = theme;
-        localStorage.setItem('bookish_users', JSON.stringify(users));
+        await db.users.put(activeUser);
       }
 
       const icon = document.getElementById('theme-icon');
@@ -564,53 +738,15 @@
       applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
     }
 
-    if (library.length === 0) {
-      library.push({
-        id: 'sample-1',
-        ownerId: users[0].id,
-        isbn: '9780140449136',
-        title: 'Crime and Punishment',
-        author: 'Fyodor Dostoevsky',
-        format: 'physical',
-        shelf: 'TBR',
-        addedAt: Date.now(),
-        spineColor: '#3b241c',
-        front: 'https://covers.openlibrary.org/b/isbn/9780140449136-L.jpg',
-        spine: '',
-        back: ''
-      });
-      saveToStorage();
-    } else {
-      library = library.map(book => ({
-        ownerId: users[0].id,
-        shelf: 'Recently Added',
-        addedAt: Date.now(),
-        ...book
-      }));
-      localStorage.setItem('my_book_archive', JSON.stringify(library));
-    }
-
-    function saveToStorage() {
-      localStorage.setItem('my_book_archive', JSON.stringify(library));
-      renderLibrary();
-    }
-
-    function saveUsers() {
-      localStorage.setItem('bookish_users', JSON.stringify(users));
-      renderUserBar();
-      populateOwnerDropdowns();
-      renderLibrary();
-    }
-
     // Household Reader Switching & Management
-    function selectUser(userId) {
+    async function selectUser(userId) {
       activeUserId = userId;
       localStorage.setItem('bookish_active_user', userId);
       activeCarouselIndex = 0;
 
       const selectedUser = users.find(u => u.id === userId);
       if (selectedUser && selectedUser.theme) {
-        applyTheme(selectedUser.theme);
+        await applyTheme(selectedUser.theme);
       } else {
         renderUserBar();
         renderLibrary();
@@ -684,7 +820,7 @@
       });
     }
 
-    function addNewUser(e) {
+    async function addNewUser(e) {
       e.preventDefault();
       const nameInput = document.getElementById('new-user-name');
       const iconInput = document.getElementById('new-user-icon');
@@ -697,33 +833,47 @@
         icon: iconInput.value,
         theme: currentTheme
       };
-      users.push(newUser);
+      await db.users.put(newUser);
+      users = await db.users.toArray();
       nameInput.value = '';
-      saveUsers();
+      populateOwnerDropdowns();
       renderUsersModalList();
-      selectUser(newUser.id);
+      await selectUser(newUser.id);
     }
 
-    function renameUser(userId) {
+    async function renameUser(userId) {
       const user = users.find(u => u.id === userId);
       if (!user) return;
       const updated = prompt('Enter new reader name:', user.name);
       if (updated && updated.trim()) {
         user.name = updated.trim();
-        saveUsers();
+        await db.users.put(user);
+        users = await db.users.toArray();
+        renderUserBar();
+        populateOwnerDropdowns();
         renderUsersModalList();
+        renderLibrary();
       }
     }
 
-    function deleteUser(userId) {
+    async function deleteUser(userId) {
       if (users.length <= 1) return;
       const fallbackUser = users.find(u => u.id !== userId);
-      library = library.map(b => b.ownerId === userId ? { ...b, ownerId: fallbackUser.id } : b);
-      users = users.filter(u => u.id !== userId);
-      if (activeUserId === userId) activeUserId = fallbackUser.id;
-      saveToStorage();
-      saveUsers();
+      const affectedBooks = library.filter(b => b.ownerId === userId);
+      for (const book of affectedBooks) {
+        await db.books.put({ ...book, ownerId: fallbackUser.id });
+      }
+      await db.users.delete(userId);
+      users = await db.users.toArray();
+      if (activeUserId === userId) {
+        activeUserId = fallbackUser.id;
+        localStorage.setItem('bookish_active_user', activeUserId);
+      }
+      await reloadBooksFromDB();
+      renderUserBar();
+      populateOwnerDropdowns();
       renderUsersModalList();
+      renderLibrary();
     }
 
     function populateOwnerDropdowns() {
@@ -795,6 +945,7 @@
           if (bookData.cover && bookData.cover.large) {
             tempImages.front = bookData.cover.large;
             document.getElementById('front-status').innerText = 'Fetched from Open Library (2:3 ready) ✓';
+            await matchSpineColorToFrontCover(tempImages.front);
           }
         } else {
           alert('ISBN not found in Open Library—enter the title and author manually.');
@@ -844,7 +995,6 @@
       const frameW = frame.offsetWidth || 168;
       const frameH = frame.offsetHeight || 252;
 
-      // Default to cover-filling the target aspect ratio frame
       const imgRatio = cropSourceImg.width / cropSourceImg.height;
       const baseW = imgRatio > spec.ratio ? frameH * imgRatio : frameW;
       const baseH = imgRatio > spec.ratio ? frameH : frameW / imgRatio;
@@ -867,7 +1017,6 @@
       const frameH = frame.offsetHeight || 252;
       const imgRatio = cropSourceImg.width / cropSourceImg.height;
 
-      // Fit entire image inside the aspect-ratio frame without trimming
       const fitW = imgRatio > frameW / frameH ? frameW : frameH * imgRatio;
       const fitH = imgRatio > frameW / frameH ? frameW / imgRatio : frameH;
 
@@ -918,7 +1067,7 @@
       document.getElementById('crop-modal').classList.replace('flex', 'hidden');
     }
 
-    function applyCroppedImage() {
+    async function applyCroppedImage() {
       if (!cropSourceImg) return;
       const spec = RATIO_SPECS[cropSide];
       const frame = document.getElementById('crop-frame');
@@ -934,11 +1083,9 @@
       canvas.height = spec.outH;
       const ctx = canvas.getContext('2d');
 
-      // Fill background with dark/parchment backdrop so fitted/letterboxed photos look intentional
       ctx.fillStyle = currentTheme === 'dark' ? '#140f0d' : '#efe6d5';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Map the visible crop frame back to the source image coordinates
       const scaleToOutput = canvas.width / frameW;
       const imgLeftInFrame = (frameW - dispW) / 2 + cropPanX;
       const imgTopInFrame = (frameH - dispH) / 2 + cropPanY;
@@ -950,12 +1097,18 @@
 
       ctx.drawImage(cropSourceImg, drawX, drawY, drawW, drawH);
 
-      tempImages[cropSide] = canvas.toDataURL('image/jpeg', 0.82);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+      tempImages[cropSide] = dataUrl;
       document.getElementById(`${cropSide}-status`).innerText = `Fitted to ${spec.ratioText} ✓`;
+
+      if (cropSide === 'front') {
+        await matchSpineColorToFrontCover(dataUrl);
+      }
+
       closeCropModal();
     }
 
-    function saveBook(e) {
+    async function saveBook(e) {
       e.preventDefault();
       const chosenOwner = document.getElementById('book-owner').value || users[0].id;
       const newBook = {
@@ -964,7 +1117,7 @@
         isbn: document.getElementById('isbn').value,
         title: document.getElementById('title').value,
         author: document.getElementById('author').value,
-        format: document.getElementById('format').value,
+        format: normalizeFormatCode(document.getElementById('format').value),
         shelf: document.getElementById('shelf-tag').value,
         addedAt: Date.now(),
         spineColor: document.getElementById('spine-color').value,
@@ -972,15 +1125,18 @@
         spine: tempImages.spine,
         back: tempImages.back
       };
-      library.unshift(newBook);
+      await db.books.put(newBook);
+      await reloadBooksFromDB();
       activeCarouselIndex = 0;
-      saveToStorage();
+      renderLibrary();
       closeAddModal();
     }
 
     function resetForm() {
       document.getElementById('book-form').reset();
+      document.getElementById('format').value = 'HC';
       tempImages = { front: '', spine: '', back: '' };
+      syncSpineColorUI('#5c2d16', 'Matches front cover automatically');
       document.getElementById('front-status').innerText = 'Auto from ISBN or tap camera to frame 2:3';
       document.getElementById('spine-status').innerText = 'Tap camera to frame tall 1:5 spine';
       document.getElementById('back-status').innerText = 'Tap camera to frame 2:3 back cover';
@@ -1022,7 +1178,8 @@
       return library.filter(b => {
         const userMatch = activeUserId === 'all' || (b.ownerId || users[0].id) === activeUserId;
         if (!userMatch) return false;
-        const formatMatch = currentFormat === 'all' || b.format === currentFormat;
+        const bookFmt = normalizeFormatCode(b.format);
+        const formatMatch = currentFormat === 'all' || bookFmt === currentFormat;
         if (!formatMatch) return false;
         if (currentShelf === 'all') return true;
         if (currentShelf === 'Recently Added') {
@@ -1058,6 +1215,8 @@
 
       filtered.forEach((book, idx) => {
         const owner = getUserById(book.ownerId);
+        const fmtCode = normalizeFormatCode(book.format);
+        const fmtFull = FORMAT_META[fmtCode].full;
 
         const spineEl = document.createElement('div');
         spineEl.className = `book-spine ${idx === activeCarouselIndex ? 'active-spine' : ''}`;
@@ -1093,8 +1252,8 @@
             <span class="absolute top-2.5 left-2.5 text-[10px] font-semibold px-2.5 py-0.5 rounded-full backdrop-blur-md shadow-sm" style="background-color: var(--bg-surface); color: var(--accent); border: 1px solid var(--border-subtle);">
               ${shelfTagLabel}
             </span>
-            <span class="absolute top-2.5 right-2.5 text-[10px] px-2 py-0.5 rounded-full bg-black/70 text-stone-100 backdrop-blur-sm">
-              ${book.format}
+            <span title="${fmtFull}" class="absolute top-2.5 right-2.5 text-[10px] font-bold tracking-wider px-2 py-0.5 rounded-full bg-black/75 text-stone-100 backdrop-blur-sm">
+              ${fmtCode}
             </span>
             ${activeUserId === 'all' ? `
               <span class="absolute bottom-2 left-2 text-[10px] font-medium px-2 py-0.5 rounded-full bg-black/75 text-stone-100 backdrop-blur-sm">
@@ -1171,11 +1330,14 @@
       populateOwnerDropdowns();
 
       const owner = getUserById(book.ownerId);
+      const fmtCode = normalizeFormatCode(book.format);
+      const fmtFull = FORMAT_META[fmtCode].full;
+
       document.getElementById('inspect-owner-badge').innerText = `${owner.icon} ${owner.name}`;
       document.getElementById('inspect-owner-select').value = owner.id;
       document.getElementById('inspect-title').innerText = book.title;
       document.getElementById('inspect-author').innerText = book.author;
-      document.getElementById('inspect-badge').innerText = book.format;
+      document.getElementById('inspect-badge').innerText = `${fmtCode} · ${fmtFull}`;
       document.getElementById('inspect-shelf-badge').innerText = book.shelf || 'Recently Added';
       document.getElementById('inspect-isbn').innerText = `ISBN: ${book.isbn || 'N/A'}`;
 
@@ -1199,36 +1361,40 @@
       document.getElementById('inspect-modal').classList.replace('hidden', 'flex');
     }
 
-    function updateBookShelf(newShelf) {
+    async function updateBookShelf(newShelf) {
       const book = library.find(b => b.id === activeInspectId);
       if (!book) return;
       book.shelf = newShelf;
+      await db.books.put(book);
+      await reloadBooksFromDB();
       document.getElementById('inspect-shelf-badge').innerText = newShelf;
-      saveToStorage();
+      renderLibrary();
     }
 
-    function updateBookOwner(newOwnerId) {
+    async function updateBookOwner(newOwnerId) {
       const book = library.find(b => b.id === activeInspectId);
       if (!book) return;
       book.ownerId = newOwnerId;
+      await db.books.put(book);
+      await reloadBooksFromDB();
       const owner = getUserById(newOwnerId);
       document.getElementById('inspect-owner-badge').innerText = `${owner.icon} ${owner.name}`;
-      saveToStorage();
+      renderLibrary();
     }
 
     function closeInspectModal() {
       document.getElementById('inspect-modal').classList.replace('flex', 'hidden');
     }
 
-    function deleteCurrentBook() {
-      library = library.filter(b => b.id !== activeInspectId);
+    async function deleteCurrentBook() {
+      await db.books.delete(activeInspectId);
+      await reloadBooksFromDB();
       activeCarouselIndex = 0;
-      saveToStorage();
+      renderLibrary();
       closeInspectModal();
     }
 
-    const initialUser = users.find(u => u.id === activeUserId);
-    applyTheme((initialUser && initialUser.theme) ? initialUser.theme : currentTheme);
+    initDatabaseAndApp();
   </script>
 </body>
 </html>
