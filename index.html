@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bookish — Personal Archive</title>
+  <title>Bookish — Household Archive</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -163,6 +163,35 @@
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
+
+    /* Aspect Ratio Cropper Frame */
+    .crop-stage {
+      position: relative;
+      width: 100%;
+      height: 310px;
+      background: #090706;
+      border-radius: 12px;
+      overflow: hidden;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .crop-frame {
+      position: relative;
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.68);
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .crop-frame.ratio-cover {
+      width: 168px;
+      height: 252px; /* 2:3 */
+    }
+    .crop-frame.ratio-spine {
+      width: 56px;
+      height: 280px; /* 1:5 */
+    }
   </style>
 </head>
 <body class="min-h-screen pb-20 select-none">
@@ -172,7 +201,7 @@
     <div class="flex justify-between items-center gap-2">
       <div>
         <h1 class="font-serif-academia text-2xl font-bold text-acc tracking-tight leading-none">Bookish Archive</h1>
-        <p class="text-xs text-sec mt-1" id="book-count">0 Books Cataloged</p>
+        <p class="text-xs text-sec mt-1" id="book-count">0 Volumes Cataloged</p>
       </div>
 
       <div class="flex items-center gap-2">
@@ -189,6 +218,11 @@
           <button onclick="setFormatFilter('digital')" data-format="digital" class="fmt-btn px-2 py-1 rounded-md text-xs font-medium">Digital</button>
         </div>
       </div>
+    </div>
+
+    <!-- Household User Profile Switcher -->
+    <div class="flex items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar" id="user-bar">
+      <!-- User profile pills injected here -->
     </div>
 
     <!-- Shelf Tag Pills -->
@@ -216,7 +250,7 @@
     <!-- Interactive Cover Photo Carousel -->
     <section class="surface-card border rounded-2xl pt-4 pb-3 overflow-hidden relative shadow-sm">
       <div class="px-4 flex justify-between items-center mb-1">
-        <h2 class="text-xs uppercase tracking-widest text-sec font-semibold">Cover Carousel (Swipe or Tap)</h2>
+        <h2 class="text-xs uppercase tracking-widest text-sec font-semibold" id="carousel-heading">Cover Carousel</h2>
         <div class="flex gap-2">
           <button onclick="stepCarousel(-1)" aria-label="Previous book" class="elevated-box border w-7 h-7 rounded-full flex items-center justify-center text-sm hover:opacity-80">‹</button>
           <button onclick="stepCarousel(1)" aria-label="Next book" class="elevated-box border w-7 h-7 rounded-full flex items-center justify-center text-sm hover:opacity-80">›</button>
@@ -247,6 +281,69 @@
 
   </main>
 
+  <!-- Aspect Ratio Framing & Cropper Modal -->
+  <div id="crop-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md hidden items-center justify-center p-4 z-[60]">
+    <div class="surface-card border rounded-2xl max-w-md w-full p-5 space-y-3.5 shadow-2xl">
+      <div class="flex justify-between items-center">
+        <div>
+          <h3 class="font-serif-academia text-xl font-bold text-acc" id="crop-title">Frame Photo</h3>
+          <p class="text-[11px] text-sec" id="crop-ratio-desc">Target Ratio: 2:3 Portrait</p>
+        </div>
+        <button type="button" onclick="closeCropModal()" class="text-sec hover:opacity-75 text-2xl leading-none">&times;</button>
+      </div>
+
+      <!-- Interactive Framing Stage -->
+      <div class="crop-stage" id="crop-stage" onpointerdown="startCropDrag(event)" onpointermove="moveCropDrag(event)" onpointerup="endCropDrag()" onpointercancel="endCropDrag()">
+        <img id="crop-preview-img" alt="Crop preview" class="max-w-none select-none pointer-events-none" />
+        <div id="crop-frame" class="crop-frame ratio-cover"></div>
+      </div>
+
+      <!-- Zoom & Fit Controls -->
+      <div class="well-box border p-3 rounded-xl space-y-2.5">
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-xs text-sec font-medium">Zoom</span>
+          <input type="range" id="crop-zoom" min="0.5" max="3" step="0.05" value="1" oninput="updateCropZoom(this.value)" class="flex-1 accent-amber-500" />
+          <span id="crop-zoom-val" class="text-xs text-mut w-10 text-right">100%</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" onclick="fitFullPhotoInRatio()" class="elevated-box border px-3 py-1.5 rounded-lg text-xs font-medium hover:opacity-85">Fit Full Photo (No Trim)</button>
+          <button type="button" onclick="resetCropTransform()" class="elevated-box border px-3 py-1.5 rounded-lg text-xs text-sec hover:opacity-85">Reset</button>
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeCropModal()" class="elevated-box border flex-1 py-2.5 rounded-xl text-xs font-semibold">Cancel</button>
+        <button type="button" onclick="applyCroppedImage()" class="btn-accent flex-1 py-2.5 rounded-xl text-xs font-bold shadow">Use Fitted Photo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage Household Users Modal -->
+  <div id="users-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="surface-card border rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center">
+        <h3 class="font-serif-academia text-xl font-bold text-acc">Household Readers</h3>
+        <button onclick="closeUsersModal()" class="text-sec hover:opacity-75 text-2xl leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-sec">Each household member gets their own separate bookshelf, carousel, and reading status tags.</p>
+
+      <form onsubmit="addNewUser(event)" class="flex gap-2">
+        <input type="text" id="new-user-name" placeholder="Reader name (e.g. Alex)" required class="elevated-box border flex-1 rounded-lg px-3 py-2 text-sm focus:outline-none" />
+        <select id="new-user-icon" class="elevated-box border rounded-lg px-2.5 py-2 text-sm">
+          <option value="📖">📖</option>
+          <option value="🕯️">🕯️</option>
+          <option value="✒️">✒️</option>
+          <option value="🦉">🦉</option>
+          <option value="🌿">🌿</option>
+          <option value="☕">☕</option>
+        </select>
+        <button type="submit" class="btn-accent px-3.5 py-2 rounded-lg text-xs font-semibold">Add</button>
+      </form>
+
+      <div id="users-list" class="space-y-2 max-h-60 overflow-y-auto pt-1"></div>
+    </div>
+  </div>
+
   <!-- Add / Scan Modal -->
   <div id="add-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50 overflow-y-auto">
     <div class="surface-card border rounded-2xl max-w-md w-full p-5 space-y-4 my-8 shadow-2xl">
@@ -271,19 +368,23 @@
         <input type="text" id="title" placeholder="Book Title" required class="elevated-box border w-full rounded-lg px-3 py-2 text-sm focus:outline-none" />
         <input type="text" id="author" placeholder="Author" required class="elevated-box border w-full rounded-lg px-3 py-2 text-sm focus:outline-none" />
 
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[11px] text-sec mb-1">Reader</label>
+            <select id="book-owner" class="elevated-box border w-full rounded-lg px-2.5 py-2 text-sm"></select>
+          </div>
           <div>
             <label class="block text-[11px] text-sec mb-1">Format</label>
-            <select id="format" class="elevated-box border w-full rounded-lg px-3 py-2 text-sm">
-              <option value="physical">Physical Copy</option>
-              <option value="digital">Digital (E-book / Audio)</option>
+            <select id="format" class="elevated-box border w-full rounded-lg px-2.5 py-2 text-sm">
+              <option value="physical">Physical</option>
+              <option value="digital">Digital</option>
             </select>
           </div>
           <div>
             <label class="block text-[11px] text-sec mb-1">Shelf Tag</label>
-            <select id="shelf-tag" class="elevated-box border w-full rounded-lg px-3 py-2 text-sm">
-              <option value="Recently Added">✨ Recently Added</option>
-              <option value="TBR">📚 TBR (To Be Read)</option>
+            <select id="shelf-tag" class="elevated-box border w-full rounded-lg px-2.5 py-2 text-sm">
+              <option value="Recently Added">✨ Recent</option>
+              <option value="TBR">📚 TBR</option>
               <option value="Read">✅ Read</option>
             </select>
           </div>
@@ -294,22 +395,34 @@
           <input type="color" id="spine-color" value="#5c2d16" class="w-10 h-7 bg-transparent border-0 cursor-pointer" />
         </div>
 
-        <!-- Custom Photo Uploads for Front, Spine, Back -->
+        <!-- Custom Photo Uploads with Aspect Ratio Targets -->
         <div class="space-y-2 pt-2 border-t" style="border-color: var(--border-subtle);">
-          <p class="text-xs text-sec font-medium">Cover & Spine Images (Auto-fetched or Snap Photo):</p>
+          <p class="text-xs text-sec font-medium">Cover & Spine Camera (Fitted to Aspect Ratio):</p>
           
           <label class="elevated-box border block text-xs p-2.5 rounded-lg cursor-pointer hover:opacity-90">
-            <span class="text-acc font-semibold">1. Front Cover:</span> <span id="front-status" class="text-sec">Auto from ISBN or tap to upload</span>
+            <div class="flex justify-between items-center">
+              <span class="text-acc font-semibold">1. Front Cover</span>
+              <span class="text-[10px] px-2 py-0.5 rounded well-box text-sec font-mono">2:3 Ratio</span>
+            </div>
+            <span id="front-status" class="text-sec block mt-0.5">Auto from ISBN or tap camera to frame 2:3</span>
             <input type="file" accept="image/*" capture="environment" onchange="handleImageUpload(event, 'front')" class="hidden" />
           </label>
 
           <label class="elevated-box border block text-xs p-2.5 rounded-lg cursor-pointer hover:opacity-90">
-            <span class="text-acc font-semibold">2. Spine Photo:</span> <span id="spine-status" class="text-sec">Tap to snap/upload spine</span>
+            <div class="flex justify-between items-center">
+              <span class="text-acc font-semibold">2. Spine Photo</span>
+              <span class="text-[10px] px-2 py-0.5 rounded well-box text-sec font-mono">1:5 Ratio</span>
+            </div>
+            <span id="spine-status" class="text-sec block mt-0.5">Tap camera to frame tall 1:5 spine</span>
             <input type="file" accept="image/*" capture="environment" onchange="handleImageUpload(event, 'spine')" class="hidden" />
           </label>
 
           <label class="elevated-box border block text-xs p-2.5 rounded-lg cursor-pointer hover:opacity-90">
-            <span class="text-acc font-semibold">3. Back Cover:</span> <span id="back-status" class="text-sec">Tap to snap/upload back</span>
+            <div class="flex justify-between items-center">
+              <span class="text-acc font-semibold">3. Back Cover</span>
+              <span class="text-[10px] px-2 py-0.5 rounded well-box text-sec font-mono">2:3 Ratio</span>
+            </div>
+            <span id="back-status" class="text-sec block mt-0.5">Tap camera to frame 2:3 back cover</span>
             <input type="file" accept="image/*" capture="environment" onchange="handleImageUpload(event, 'back')" class="hidden" />
           </label>
         </div>
@@ -319,13 +432,14 @@
     </div>
   </div>
 
-  <!-- 3-View Book Inspector Modal (Front, Spine, Back + Shelf Switcher) -->
+  <!-- 3-View Book Inspector Modal (Front, Spine, Back + Shelf & Reader Switcher) -->
   <div id="inspect-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md hidden items-center justify-center p-4 z-50">
     <div class="surface-card border rounded-2xl max-w-2xl w-full p-5 space-y-4 shadow-2xl">
       <div class="flex justify-between items-start gap-3">
         <div>
-          <div class="flex items-center gap-2">
-            <span id="inspect-badge" class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded font-semibold" style="background-color: var(--accent-soft); color: var(--accent); border: 1px solid var(--border-subtle);">Physical</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="inspect-owner-badge" class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded font-semibold" style="background-color: var(--accent-soft); color: var(--accent); border: 1px solid var(--border-subtle);">📖 My Library</span>
+            <span id="inspect-badge" class="elevated-box border text-[10px] uppercase tracking-wider px-2 py-0.5 rounded text-sec">Physical</span>
             <span id="inspect-shelf-badge" class="elevated-box border text-[10px] uppercase tracking-wider px-2 py-0.5 rounded text-sec">TBR</span>
           </div>
           <h3 id="inspect-title" class="font-serif-academia text-2xl font-bold mt-1.5 leading-tight">Book Title</h3>
@@ -334,34 +448,40 @@
         <button onclick="closeInspectModal()" class="text-sec hover:opacity-75 text-2xl leading-none">&times;</button>
       </div>
 
-      <!-- Quick Shelf Tag Changer -->
-      <div class="well-box border p-3 rounded-xl flex flex-wrap items-center justify-between gap-2">
-        <span class="text-xs text-sec font-medium">Move to Shelf:</span>
-        <div class="flex gap-1.5">
-          <button type="button" onclick="updateBookShelf('TBR')" class="elevated-box border px-2.5 py-1 rounded-lg text-xs hover:opacity-80">📚 TBR</button>
-          <button type="button" onclick="updateBookShelf('Read')" class="elevated-box border px-2.5 py-1 rounded-lg text-xs hover:opacity-80">✅ Read</button>
-          <button type="button" onclick="updateBookShelf('Recently Added')" class="elevated-box border px-2.5 py-1 rounded-lg text-xs hover:opacity-80">✨ Recently Added</button>
+      <!-- Quick Shelf Tag & Reader Owner Changer -->
+      <div class="well-box border p-3 rounded-xl space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs text-sec font-medium">Move to Shelf:</span>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="updateBookShelf('TBR')" class="elevated-box border px-2.5 py-1 rounded-lg text-xs hover:opacity-80">📚 TBR</button>
+            <button type="button" onclick="updateBookShelf('Read')" class="elevated-box border px-2.5 py-1 rounded-lg text-xs hover:opacity-80">✅ Read</button>
+            <button type="button" onclick="updateBookShelf('Recently Added')" class="elevated-box border px-2.5 py-1 rounded-lg text-xs hover:opacity-80">✨ Recent</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2 border-t" style="border-color: var(--border-subtle);">
+          <span class="text-xs text-sec font-medium">Assigned Reader:</span>
+          <select id="inspect-owner-select" onchange="updateBookOwner(this.value)" class="elevated-box border rounded-lg px-2.5 py-1 text-xs"></select>
         </div>
       </div>
 
-      <!-- Panoramic 3-Angle View: Back | Spine | Front -->
+      <!-- Panoramic 3-Angle View: Back (2:3) | Spine (1:5) | Front (2:3) -->
       <div class="well-box border p-4 rounded-xl">
-        <p class="text-[11px] text-center text-mut mb-3">Full Jacket View (Back Cover • Spine • Front Cover)</p>
+        <p class="text-[11px] text-center text-mut mb-3">Full Jacket View — Back (2:3) • Spine (1:5) • Front (2:3)</p>
         <div class="flex justify-center items-center gap-2 h-60">
-          <!-- Back Cover -->
-          <div class="elevated-box border w-36 sm:w-40 h-full rounded-l-md overflow-hidden flex items-center justify-center relative">
+          <!-- Back Cover (2:3) -->
+          <div class="elevated-box border aspect-[2/3] h-full rounded-l-md overflow-hidden flex items-center justify-center relative">
             <img id="inspect-back" class="w-full h-full object-cover hidden" />
-            <span id="inspect-back-placeholder" class="text-xs text-mut text-center px-2">No Back Cover Photo</span>
+            <span id="inspect-back-placeholder" class="text-xs text-mut text-center px-2">No Back Cover (2:3)</span>
           </div>
-          <!-- Spine -->
-          <div id="inspect-spine-box" class="w-9 sm:w-10 h-full overflow-hidden border-y flex items-center justify-center relative shadow-inner" style="border-color: var(--border-subtle);">
+          <!-- Spine (1:5) -->
+          <div id="inspect-spine-box" class="aspect-[1/5] h-full overflow-hidden border-y flex items-center justify-center relative shadow-inner" style="border-color: var(--border-subtle);">
             <img id="inspect-spine" class="w-full h-full object-cover hidden" />
             <span id="inspect-spine-text" class="spine-text text-stone-100 text-[11px]">Title</span>
           </div>
-          <!-- Front Cover -->
-          <div class="elevated-box border w-36 sm:w-40 h-full rounded-r-md overflow-hidden flex items-center justify-center relative">
+          <!-- Front Cover (2:3) -->
+          <div class="elevated-box border aspect-[2/3] h-full rounded-r-md overflow-hidden flex items-center justify-center relative">
             <img id="inspect-front" class="w-full h-full object-cover hidden" />
-            <span id="inspect-front-placeholder" class="text-xs text-mut text-center px-2">No Front Cover</span>
+            <span id="inspect-front-placeholder" class="text-xs text-mut text-center px-2">No Front Cover (2:3)</span>
           </div>
         </div>
       </div>
@@ -374,6 +494,28 @@
   </div>
 
   <script>
+    // Aspect Ratio Specifications per Book Side
+    const RATIO_SPECS = {
+      front: { label: 'Front Cover', ratio: 2 / 3, ratioText: '2:3 Portrait Cover', outW: 600, outH: 900, frameClass: 'ratio-cover' },
+      back:  { label: 'Back Cover',  ratio: 2 / 3, ratioText: '2:3 Portrait Back',  outW: 600, outH: 900, frameClass: 'ratio-cover' },
+      spine: { label: 'Book Spine',  ratio: 1 / 5, ratioText: '1:5 Narrow Spine',   outW: 180, outH: 900, frameClass: 'ratio-spine' }
+    };
+
+    // Household Users State
+    let users = JSON.parse(localStorage.getItem('bookish_users') || 'null');
+    if (!users || !Array.isArray(users) || users.length === 0) {
+      users = [
+        { id: 'user-1', name: 'My Library', icon: '🕯️', theme: 'dark' },
+        { id: 'user-2', name: 'Partner', icon: '📖', theme: 'light' }
+      ];
+      localStorage.setItem('bookish_users', JSON.stringify(users));
+    }
+
+    let activeUserId = localStorage.getItem('bookish_active_user') || users[0].id;
+    if (activeUserId !== 'all' && !users.some(u => u.id === activeUserId)) {
+      activeUserId = users[0].id;
+    }
+
     let library = JSON.parse(localStorage.getItem('my_book_archive') || '[]');
     let currentFormat = 'all';
     let currentShelf = 'all';
@@ -382,12 +524,28 @@
     let activeInspectId = null;
     let activeCarouselIndex = 0;
 
-    // Theme Management (Dark Academia & Light Academia)
+    // Cropper State
+    let cropSide = 'front';
+    let cropSourceImg = null;
+    let cropZoom = 1;
+    let cropPanX = 0;
+    let cropPanY = 0;
+    let cropDragging = false;
+    let cropLastX = 0;
+    let cropLastY = 0;
+
     let currentTheme = localStorage.getItem('bookish_theme') || 'dark';
     function applyTheme(theme) {
       currentTheme = theme;
       document.documentElement.setAttribute('data-theme', theme);
       localStorage.setItem('bookish_theme', theme);
+
+      const activeUser = users.find(u => u.id === activeUserId);
+      if (activeUser) {
+        activeUser.theme = theme;
+        localStorage.setItem('bookish_users', JSON.stringify(users));
+      }
+
       const icon = document.getElementById('theme-icon');
       const label = document.getElementById('theme-label');
       if (theme === 'dark') {
@@ -397,6 +555,7 @@
         icon.innerText = '🕯️';
         label.innerText = 'Dark Academia';
       }
+      renderUserBar();
       refreshFilterButtonStyles();
       renderLibrary();
     }
@@ -405,10 +564,10 @@
       applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
     }
 
-    // Migrate older entries without a shelf property & seed starter example if empty
     if (library.length === 0) {
       library.push({
         id: 'sample-1',
+        ownerId: users[0].id,
         isbn: '9780140449136',
         title: 'Crime and Punishment',
         author: 'Fyodor Dostoevsky',
@@ -423,10 +582,12 @@
       saveToStorage();
     } else {
       library = library.map(book => ({
+        ownerId: users[0].id,
         shelf: 'Recently Added',
         addedAt: Date.now(),
         ...book
       }));
+      localStorage.setItem('my_book_archive', JSON.stringify(library));
     }
 
     function saveToStorage() {
@@ -434,9 +595,154 @@
       renderLibrary();
     }
 
+    function saveUsers() {
+      localStorage.setItem('bookish_users', JSON.stringify(users));
+      renderUserBar();
+      populateOwnerDropdowns();
+      renderLibrary();
+    }
+
+    // Household Reader Switching & Management
+    function selectUser(userId) {
+      activeUserId = userId;
+      localStorage.setItem('bookish_active_user', userId);
+      activeCarouselIndex = 0;
+
+      const selectedUser = users.find(u => u.id === userId);
+      if (selectedUser && selectedUser.theme) {
+        applyTheme(selectedUser.theme);
+      } else {
+        renderUserBar();
+        renderLibrary();
+      }
+    }
+
+    function renderUserBar() {
+      const bar = document.getElementById('user-bar');
+      if (!bar) return;
+      bar.innerHTML = '';
+
+      users.forEach(user => {
+        const isActive = activeUserId === user.id;
+        const btn = document.createElement('button');
+        btn.onclick = () => selectUser(user.id);
+        btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold border whitespace-nowrap transition flex items-center gap-1.5';
+        btn.style.backgroundColor = isActive ? 'var(--accent)' : 'var(--bg-elevated)';
+        btn.style.color = isActive ? 'var(--accent-contrast)' : 'var(--text-primary)';
+        btn.style.borderColor = isActive ? 'var(--accent)' : 'var(--border-subtle)';
+        btn.innerHTML = `<span>${user.icon}</span><span>${user.name}</span>`;
+        bar.appendChild(btn);
+      });
+
+      const allBtn = document.createElement('button');
+      const isAll = activeUserId === 'all';
+      allBtn.onclick = () => selectUser('all');
+      allBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap transition flex items-center gap-1';
+      allBtn.style.backgroundColor = isAll ? 'var(--accent)' : 'var(--bg-elevated)';
+      allBtn.style.color = isAll ? 'var(--accent-contrast)' : 'var(--text-secondary)';
+      allBtn.style.borderColor = isAll ? 'var(--accent)' : 'var(--border-subtle)';
+      allBtn.innerHTML = `<span>🏠</span><span>All Household</span>`;
+      bar.appendChild(allBtn);
+
+      const manageBtn = document.createElement('button');
+      manageBtn.onclick = openUsersModal;
+      manageBtn.className = 'elevated-box border px-2.5 py-1.5 rounded-lg text-xs font-medium text-acc whitespace-nowrap hover:opacity-85';
+      manageBtn.innerText = '+ Readers';
+      bar.appendChild(manageBtn);
+    }
+
+    function openUsersModal() {
+      renderUsersModalList();
+      document.getElementById('users-modal').classList.replace('hidden', 'flex');
+    }
+
+    function closeUsersModal() {
+      document.getElementById('users-modal').classList.replace('flex', 'hidden');
+    }
+
+    function renderUsersModalList() {
+      const list = document.getElementById('users-list');
+      list.innerHTML = '';
+      users.forEach(user => {
+        const count = library.filter(b => b.ownerId === user.id).length;
+        const row = document.createElement('div');
+        row.className = 'elevated-box border p-2.5 rounded-xl flex items-center justify-between gap-2';
+        row.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="text-base">${user.icon}</span>
+            <div>
+              <p class="text-sm font-semibold leading-tight">${user.name}</p>
+              <p class="text-[11px] text-sec">${count} volume${count === 1 ? '' : 's'}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="renameUser('${user.id}')" class="text-xs text-acc hover:underline">Rename</button>
+            ${users.length > 1 ? `<button type="button" onclick="deleteUser('${user.id}')" class="text-xs text-red-500 hover:underline">Remove</button>` : ''}
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function addNewUser(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('new-user-name');
+      const iconInput = document.getElementById('new-user-icon');
+      const name = nameInput.value.trim();
+      if (!name) return;
+
+      const newUser = {
+        id: 'user-' + Date.now(),
+        name,
+        icon: iconInput.value,
+        theme: currentTheme
+      };
+      users.push(newUser);
+      nameInput.value = '';
+      saveUsers();
+      renderUsersModalList();
+      selectUser(newUser.id);
+    }
+
+    function renameUser(userId) {
+      const user = users.find(u => u.id === userId);
+      if (!user) return;
+      const updated = prompt('Enter new reader name:', user.name);
+      if (updated && updated.trim()) {
+        user.name = updated.trim();
+        saveUsers();
+        renderUsersModalList();
+      }
+    }
+
+    function deleteUser(userId) {
+      if (users.length <= 1) return;
+      const fallbackUser = users.find(u => u.id !== userId);
+      library = library.map(b => b.ownerId === userId ? { ...b, ownerId: fallbackUser.id } : b);
+      users = users.filter(u => u.id !== userId);
+      if (activeUserId === userId) activeUserId = fallbackUser.id;
+      saveToStorage();
+      saveUsers();
+      renderUsersModalList();
+    }
+
+    function populateOwnerDropdowns() {
+      const addSelect = document.getElementById('book-owner');
+      const inspectSelect = document.getElementById('inspect-owner-select');
+      const optionsHtml = users.map(u => `<option value="${u.id}">${u.icon} ${u.name}</option>`).join('');
+      if (addSelect) {
+        addSelect.innerHTML = optionsHtml;
+        addSelect.value = activeUserId === 'all' ? users[0].id : activeUserId;
+      }
+      if (inspectSelect) {
+        inspectSelect.innerHTML = optionsHtml;
+      }
+    }
+
     // Barcode Scanner Logic
     function openScannerModal() {
       resetForm();
+      populateOwnerDropdowns();
       document.getElementById('add-modal').classList.replace('hidden', 'flex');
       document.getElementById('scanner-container').classList.remove('hidden');
       
@@ -455,6 +761,7 @@
 
     function openManualModal() {
       resetForm();
+      populateOwnerDropdowns();
       document.getElementById('scanner-container').classList.add('hidden');
       document.getElementById('add-modal').classList.replace('hidden', 'flex');
     }
@@ -487,7 +794,7 @@
           document.getElementById('author').value = bookData.authors ? bookData.authors.map(a => a.name).join(', ') : '';
           if (bookData.cover && bookData.cover.large) {
             tempImages.front = bookData.cover.large;
-            document.getElementById('front-status').innerText = 'Fetched from Open Library ✓';
+            document.getElementById('front-status').innerText = 'Fetched from Open Library (2:3 ready) ✓';
           }
         } else {
           alert('ISBN not found in Open Library—enter the title and author manually.');
@@ -497,34 +804,163 @@
       }
     }
 
-    // Compress & Convert Uploaded/Captured Photos
+    // Aspect-Ratio Framing & Cropping Workflow
     function handleImageUpload(event, side) {
       const file = event.target.files[0];
+      event.target.value = '';
       if (!file) return;
 
       const reader = new FileReader();
       reader.onload = (e) => {
         const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const maxDim = 600;
-          let w = img.width, h = img.height;
-          if (w > h && w > maxDim) { h *= maxDim / w; w = maxDim; }
-          else if (h > maxDim) { w *= maxDim / h; h = maxDim; }
-          canvas.width = w; canvas.height = h;
-          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          tempImages[side] = canvas.toDataURL('image/jpeg', 0.75);
-          document.getElementById(`${side}-status`).innerText = 'Photo attached ✓';
-        };
+        img.onload = () => openCropModal(side, img);
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
     }
 
+    function openCropModal(side, img) {
+      cropSide = side;
+      cropSourceImg = img;
+      const spec = RATIO_SPECS[side];
+
+      document.getElementById('crop-title').innerText = `Frame ${spec.label}`;
+      document.getElementById('crop-ratio-desc').innerText = `Target Aspect Ratio: ${spec.ratioText} — Drag to position`;
+
+      const frame = document.getElementById('crop-frame');
+      frame.className = `crop-frame ${spec.frameClass}`;
+
+      const preview = document.getElementById('crop-preview-img');
+      preview.src = img.src;
+
+      resetCropTransform();
+      document.getElementById('crop-modal').classList.replace('hidden', 'flex');
+    }
+
+    function resetCropTransform() {
+      if (!cropSourceImg) return;
+      const spec = RATIO_SPECS[cropSide];
+      const frame = document.getElementById('crop-frame');
+      const frameW = frame.offsetWidth || 168;
+      const frameH = frame.offsetHeight || 252;
+
+      // Default to cover-filling the target aspect ratio frame
+      const imgRatio = cropSourceImg.width / cropSourceImg.height;
+      const baseW = imgRatio > spec.ratio ? frameH * imgRatio : frameW;
+      const baseH = imgRatio > spec.ratio ? frameH : frameW / imgRatio;
+
+      const preview = document.getElementById('crop-preview-img');
+      preview.dataset.baseW = baseW;
+      preview.dataset.baseH = baseH;
+
+      cropZoom = 1;
+      cropPanX = 0;
+      cropPanY = 0;
+      document.getElementById('crop-zoom').value = 1;
+      renderCropPreview();
+    }
+
+    function fitFullPhotoInRatio() {
+      if (!cropSourceImg) return;
+      const frame = document.getElementById('crop-frame');
+      const frameW = frame.offsetWidth || 168;
+      const frameH = frame.offsetHeight || 252;
+      const imgRatio = cropSourceImg.width / cropSourceImg.height;
+
+      // Fit entire image inside the aspect-ratio frame without trimming
+      const fitW = imgRatio > frameW / frameH ? frameW : frameH * imgRatio;
+      const fitH = imgRatio > frameW / frameH ? frameW / imgRatio : frameH;
+
+      const preview = document.getElementById('crop-preview-img');
+      const baseW = parseFloat(preview.dataset.baseW || fitW);
+      cropZoom = Math.max(0.25, Math.min(3, fitW / baseW));
+      cropPanX = 0;
+      cropPanY = 0;
+      document.getElementById('crop-zoom').value = cropZoom.toFixed(2);
+      renderCropPreview();
+    }
+
+    function updateCropZoom(val) {
+      cropZoom = parseFloat(val) || 1;
+      renderCropPreview();
+    }
+
+    function renderCropPreview() {
+      const preview = document.getElementById('crop-preview-img');
+      const baseW = parseFloat(preview.dataset.baseW || 168);
+      const baseH = parseFloat(preview.dataset.baseH || 252);
+      preview.style.width = `${baseW * cropZoom}px`;
+      preview.style.height = `${baseH * cropZoom}px`;
+      preview.style.transform = `translate(${cropPanX}px, ${cropPanY}px)`;
+      document.getElementById('crop-zoom-val').innerText = `${Math.round(cropZoom * 100)}%`;
+    }
+
+    function startCropDrag(e) {
+      cropDragging = true;
+      cropLastX = e.clientX;
+      cropLastY = e.clientY;
+    }
+
+    function moveCropDrag(e) {
+      if (!cropDragging) return;
+      cropPanX += e.clientX - cropLastX;
+      cropPanY += e.clientY - cropLastY;
+      cropLastX = e.clientX;
+      cropLastY = e.clientY;
+      renderCropPreview();
+    }
+
+    function endCropDrag() {
+      cropDragging = false;
+    }
+
+    function closeCropModal() {
+      document.getElementById('crop-modal').classList.replace('flex', 'hidden');
+    }
+
+    function applyCroppedImage() {
+      if (!cropSourceImg) return;
+      const spec = RATIO_SPECS[cropSide];
+      const frame = document.getElementById('crop-frame');
+      const preview = document.getElementById('crop-preview-img');
+
+      const frameW = frame.offsetWidth || 168;
+      const frameH = frame.offsetHeight || 252;
+      const dispW = parseFloat(preview.style.width) || frameW;
+      const dispH = parseFloat(preview.style.height) || frameH;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = spec.outW;
+      canvas.height = spec.outH;
+      const ctx = canvas.getContext('2d');
+
+      // Fill background with dark/parchment backdrop so fitted/letterboxed photos look intentional
+      ctx.fillStyle = currentTheme === 'dark' ? '#140f0d' : '#efe6d5';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Map the visible crop frame back to the source image coordinates
+      const scaleToOutput = canvas.width / frameW;
+      const imgLeftInFrame = (frameW - dispW) / 2 + cropPanX;
+      const imgTopInFrame = (frameH - dispH) / 2 + cropPanY;
+
+      const drawX = imgLeftInFrame * scaleToOutput;
+      const drawY = imgTopInFrame * scaleToOutput;
+      const drawW = dispW * scaleToOutput;
+      const drawH = dispH * scaleToOutput;
+
+      ctx.drawImage(cropSourceImg, drawX, drawY, drawW, drawH);
+
+      tempImages[cropSide] = canvas.toDataURL('image/jpeg', 0.82);
+      document.getElementById(`${cropSide}-status`).innerText = `Fitted to ${spec.ratioText} ✓`;
+      closeCropModal();
+    }
+
     function saveBook(e) {
       e.preventDefault();
+      const chosenOwner = document.getElementById('book-owner').value || users[0].id;
       const newBook = {
         id: Date.now().toString(),
+        ownerId: chosenOwner,
         isbn: document.getElementById('isbn').value,
         title: document.getElementById('title').value,
         author: document.getElementById('author').value,
@@ -545,9 +981,9 @@
     function resetForm() {
       document.getElementById('book-form').reset();
       tempImages = { front: '', spine: '', back: '' };
-      document.getElementById('front-status').innerText = 'Auto from ISBN or tap to upload';
-      document.getElementById('spine-status').innerText = 'Tap to snap/upload spine';
-      document.getElementById('back-status').innerText = 'Tap to snap/upload back';
+      document.getElementById('front-status').innerText = 'Auto from ISBN or tap camera to frame 2:3';
+      document.getElementById('spine-status').innerText = 'Tap camera to frame tall 1:5 spine';
+      document.getElementById('back-status').innerText = 'Tap camera to frame 2:3 back cover';
     }
 
     // Filters & Theme-Aware Pill Styling
@@ -584,6 +1020,8 @@
     function getFilteredBooks() {
       const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
       return library.filter(b => {
+        const userMatch = activeUserId === 'all' || (b.ownerId || users[0].id) === activeUserId;
+        if (!userMatch) return false;
         const formatMatch = currentFormat === 'all' || b.format === currentFormat;
         if (!formatMatch) return false;
         if (currentShelf === 'all') return true;
@@ -594,10 +1032,17 @@
       });
     }
 
+    function getUserById(id) {
+      return users.find(u => u.id === id) || users[0];
+    }
+
     // Render Carousel & Shelf
     function renderLibrary() {
       const filtered = getFilteredBooks();
-      document.getElementById('book-count').innerText = `${filtered.length} Volume${filtered.length === 1 ? '' : 's'} Shown (${library.length} Total)`;
+      const activeUser = users.find(u => u.id === activeUserId);
+      const userTitle = activeUser ? `${activeUser.icon} ${activeUser.name}` : '🏠 All Household';
+      document.getElementById('carousel-heading').innerText = `${userTitle} — Cover Carousel (2:3)`;
+      document.getElementById('book-count').innerText = `${filtered.length} Volume${filtered.length === 1 ? '' : 's'} Shown (${library.length} Household Total)`;
 
       const shelf = document.getElementById('bookshelf');
       const carousel = document.getElementById('cover-carousel');
@@ -607,12 +1052,13 @@
       dots.innerHTML = '';
 
       if (filtered.length === 0) {
-        carousel.innerHTML = `<div class="w-full py-12 text-center text-sm text-sec">No volumes on this shelf yet. Tap "+ Add Book" or "Scan ISBN Barcode" to catalog one.</div>`;
+        carousel.innerHTML = `<div class="w-full py-12 text-center text-sm text-sec">No volumes on ${userTitle}'s shelf yet. Tap "+ Add Book" or "Scan ISBN Barcode" to catalog one.</div>`;
         return;
       }
 
       filtered.forEach((book, idx) => {
-        // 1. Render Spine on Bookshelf
+        const owner = getUserById(book.ownerId);
+
         const spineEl = document.createElement('div');
         spineEl.className = `book-spine ${idx === activeCarouselIndex ? 'active-spine' : ''}`;
         spineEl.style.backgroundColor = book.spineColor;
@@ -628,7 +1074,6 @@
         }
         shelf.appendChild(spineEl);
 
-        // 2. Render Carousel Slide
         const slide = document.createElement('div');
         slide.className = `carousel-slide elevated-box border rounded-2xl overflow-hidden shadow-lg cursor-pointer flex flex-col ${idx === activeCarouselIndex ? 'is-centered' : ''}`;
         slide.onclick = () => {
@@ -651,6 +1096,11 @@
             <span class="absolute top-2.5 right-2.5 text-[10px] px-2 py-0.5 rounded-full bg-black/70 text-stone-100 backdrop-blur-sm">
               ${book.format}
             </span>
+            ${activeUserId === 'all' ? `
+              <span class="absolute bottom-2 left-2 text-[10px] font-medium px-2 py-0.5 rounded-full bg-black/75 text-stone-100 backdrop-blur-sm">
+                ${owner.icon} ${owner.name}
+              </span>
+            ` : ''}
           </div>
           <div class="p-3 surface-card">
             <h4 class="font-serif-academia font-bold text-base truncate leading-snug">${book.title}</h4>
@@ -660,7 +1110,6 @@
         `;
         carousel.appendChild(slide);
 
-        // 3. Pagination Dot
         const dot = document.createElement('button');
         dot.style.backgroundColor = idx === activeCarouselIndex ? 'var(--accent)' : 'var(--border-subtle)';
         dot.className = `h-1.5 rounded-full transition-all ${idx === activeCarouselIndex ? 'w-5' : 'w-1.5'}`;
@@ -714,31 +1163,32 @@
       scrollToSlide(next);
     }
 
-    // 3-View Inspector (Back | Spine | Front + Shelf Tag Editor)
+    // 3-View Inspector (Back | Spine | Front + Shelf & Owner Editor)
     function inspectBook(id) {
       const book = library.find(b => b.id === id);
       if (!book) return;
       activeInspectId = id;
+      populateOwnerDropdowns();
 
+      const owner = getUserById(book.ownerId);
+      document.getElementById('inspect-owner-badge').innerText = `${owner.icon} ${owner.name}`;
+      document.getElementById('inspect-owner-select').value = owner.id;
       document.getElementById('inspect-title').innerText = book.title;
       document.getElementById('inspect-author').innerText = book.author;
       document.getElementById('inspect-badge').innerText = book.format;
       document.getElementById('inspect-shelf-badge').innerText = book.shelf || 'Recently Added';
       document.getElementById('inspect-isbn').innerText = `ISBN: ${book.isbn || 'N/A'}`;
 
-      // Front
       const frontImg = document.getElementById('inspect-front');
       const frontPh = document.getElementById('inspect-front-placeholder');
       if (book.front) { frontImg.src = book.front; frontImg.classList.remove('hidden'); frontPh.classList.add('hidden'); }
       else { frontImg.classList.add('hidden'); frontPh.classList.remove('hidden'); }
 
-      // Back
       const backImg = document.getElementById('inspect-back');
       const backPh = document.getElementById('inspect-back-placeholder');
       if (book.back) { backImg.src = book.back; backImg.classList.remove('hidden'); backPh.classList.add('hidden'); }
       else { backImg.classList.add('hidden'); backPh.classList.remove('hidden'); }
 
-      // Spine
       const spineImg = document.getElementById('inspect-spine');
       const spineTxt = document.getElementById('inspect-spine-text');
       const spineBox = document.getElementById('inspect-spine-box');
@@ -757,6 +1207,15 @@
       saveToStorage();
     }
 
+    function updateBookOwner(newOwnerId) {
+      const book = library.find(b => b.id === activeInspectId);
+      if (!book) return;
+      book.ownerId = newOwnerId;
+      const owner = getUserById(newOwnerId);
+      document.getElementById('inspect-owner-badge').innerText = `${owner.icon} ${owner.name}`;
+      saveToStorage();
+    }
+
     function closeInspectModal() {
       document.getElementById('inspect-modal').classList.replace('flex', 'hidden');
     }
@@ -768,8 +1227,8 @@
       closeInspectModal();
     }
 
-    // Initialize saved theme and render
-    applyTheme(currentTheme);
+    const initialUser = users.find(u => u.id === activeUserId);
+    applyTheme((initialUser && initialUser.theme) ? initialUser.theme : currentTheme);
   </script>
 </body>
 </html>
