@@ -426,17 +426,10 @@
         <input type="text" id="title" oninput="checkExistingBookMatch()" placeholder="Book Title" required class="elevated-box border w-full rounded-lg px-3 py-2 text-sm focus:outline-none" />
         <input type="text" id="author" placeholder="Author" required class="elevated-box border w-full rounded-lg px-3 py-2 text-sm focus:outline-none" />
 
-        <div class="grid grid-cols-3 gap-2">
+        <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block text-[11px] text-sec mb-1">Reader</label>
             <select id="book-owner" onchange="checkExistingBookMatch()" class="elevated-box border w-full rounded-lg px-2.5 py-2 text-sm"></select>
-          </div>
-          <div>
-            <label class="block text-[11px] text-sec mb-1">Format</label>
-            <select id="format" class="elevated-box border w-full rounded-lg px-2.5 py-2 text-sm">
-              <option value="physical">Physical</option>
-              <option value="digital">Digital</option>
-            </select>
           </div>
           <div>
             <label class="block text-[11px] text-sec mb-1">Shelf Tag</label>
@@ -447,6 +440,24 @@
             </select>
           </div>
         </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] text-sec mb-1">Format</label>
+            <select id="format" onchange="syncBindingFieldState()" class="elevated-box border w-full rounded-lg px-2.5 py-2 text-sm">
+              <option value="physical">Physical</option>
+              <option value="digital">Digital (EB)</option>
+            </select>
+          </div>
+          <div id="binding-field-wrap">
+            <label class="block text-[11px] text-sec mb-1">Physical Print</label>
+            <select id="binding" class="elevated-box border w-full rounded-lg px-2.5 py-2 text-sm">
+              <option value="hardcover">Hardcover (HC)</option>
+              <option value="paperback">Paperback (PB)</option>
+            </select>
+          </div>
+        </div>
+        <p id="binding-detect-note" class="text-[10px] text-mut">ISBN scan checks print binding; confirm or change HC/PB anytime.</p>
 
         <div class="elevated-box border flex items-center justify-between gap-2 px-3 py-2 rounded-lg">
           <div class="flex items-center gap-2 min-w-0">
@@ -502,7 +513,7 @@
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <span id="inspect-owner-badge" class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded font-semibold" style="background-color: var(--accent-soft); color: var(--accent); border: 1px solid var(--border-subtle);">📖 My Library</span>
-            <span id="inspect-badge" class="elevated-box border text-[10px] uppercase tracking-wider px-2 py-0.5 rounded text-sec">Physical</span>
+            <span id="inspect-badge" class="elevated-box border text-[10px] uppercase tracking-wider px-2 py-0.5 rounded text-sec">Physical · HC</span>
             <span id="inspect-shelf-badge" class="elevated-box border text-[10px] uppercase tracking-wider px-2 py-0.5 rounded text-sec">TBR</span>
           </div>
           <h3 id="inspect-title" class="font-serif-academia text-2xl font-bold mt-1.5 leading-tight">Book Title</h3>
@@ -590,6 +601,7 @@
             title: b.title || '',
             author: b.author || '',
             format: b.format || 'physical',
+            binding: b.binding || 'hardcover',
             shelf: b.shelf || 'Recently Added',
             addedAt: b.addedAt || Date.now(),
             spineColor: b.spineColor || '#5c2d16'
@@ -619,6 +631,23 @@
     let matchedExistingBook = null;
     let allowDuplicateSave = false;
     let currentTheme = localStorage.getItem('bookish_theme') || 'dark';
+
+    function normalizeBookRecord(book) {
+      const rawFmt = String(book.format || 'physical').toLowerCase().trim();
+      const isDigital = rawFmt === 'digital' || rawFmt === 'eb' || rawFmt === 'ebook' || rawFmt === 'e-book';
+      const normalizedFormat = isDigital ? 'digital' : 'physical';
+
+      let normalizedBinding = String(book.binding || '').toLowerCase().trim();
+      if (normalizedBinding !== 'hardcover' && normalizedBinding !== 'paperback') {
+        normalizedBinding = rawFmt === 'paperback' || rawFmt === 'pb' ? 'paperback' : 'hardcover';
+      }
+
+      return {
+        ...book,
+        format: normalizedFormat,
+        binding: normalizedBinding
+      };
+    }
 
     function detectAndApplyPlatformClass() {
       const isStandalone =
@@ -717,13 +746,15 @@
           const imgRows = [];
           for (const book of legacyBooks) {
             const id = book.id || (Date.now().toString() + '-' + Math.random().toString(36).slice(2, 6));
+            const norm = normalizeBookRecord(book);
             bookRows.push({
               id,
               ownerId: book.ownerId || users[0].id,
               isbn: book.isbn || '',
               title: book.title || '',
               author: book.author || '',
-              format: book.format || 'physical',
+              format: norm.format,
+              binding: norm.binding,
               shelf: book.shelf || 'Recently Added',
               addedAt: book.addedAt || Date.now(),
               spineColor: book.spineColor || '#5c2d16'
@@ -748,6 +779,7 @@
             title: 'Crime and Punishment',
             author: 'Fyodor Dostoevsky',
             format: 'physical',
+            binding: 'paperback',
             shelf: 'TBR',
             addedAt: Date.now(),
             spineColor: '#3b241c'
@@ -780,7 +812,9 @@
           back: row.back || ''
         });
       }
-      library = booksArr.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+      library = booksArr
+        .map(normalizeBookRecord)
+        .sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
     }
 
     async function reloadBooksFromDB() {
@@ -1072,12 +1106,23 @@
       }
     }
 
+    function syncBindingFieldState() {
+      const fmt = document.getElementById('format')?.value || 'physical';
+      const bindingSelect = document.getElementById('binding');
+      const wrap = document.getElementById('binding-field-wrap');
+      if (!bindingSelect || !wrap) return;
+      const isPhysical = fmt === 'physical';
+      bindingSelect.disabled = !isPhysical;
+      wrap.style.opacity = isPhysical ? '1' : '0.45';
+    }
+
     // Combined Add / Scan Modal Controls
     function openAddOrScanModal() {
       resetForm();
       populateOwnerDropdowns();
       const defaultTag = (currentShelf && currentShelf !== 'all') ? currentShelf : 'Recently Added';
       pickModalShelfTag(defaultTag);
+      syncBindingFieldState();
       document.getElementById('add-modal').classList.replace('hidden', 'flex');
     }
 
@@ -1214,7 +1259,50 @@
       }
     }
 
-    // Fetch Metadata & Front Cover from Open Library
+    // Detect Physical Format vs Digital and Hardcover vs Paperback from ISBN metadata
+    function classifyEditionFromText(rawText) {
+      const text = String(rawText || '').toLowerCase().trim();
+      if (!text) return null;
+      if (text.includes('ebook') || text.includes('e-book') || text.includes('kindle') || text.includes('digital')) {
+        return { format: 'digital', binding: 'hardcover', label: `Digital (${rawText})` };
+      }
+      if (text.includes('paperback') || text.includes('mass market') || /\bpb\b/.test(text)) {
+        return { format: 'physical', binding: 'paperback', label: `Physical · Paperback (${rawText})` };
+      }
+      if (text.includes('hardcover') || text.includes('hardback') || text.includes('cloth') || /\bhc\b/.test(text)) {
+        return { format: 'physical', binding: 'hardcover', label: `Physical · Hardcover (${rawText})` };
+      }
+      return { format: 'physical', binding: 'hardcover', label: `Physical (${rawText})` };
+    }
+
+    async function detectEditionFromISBN(isbn, bookData) {
+      const noteEl = document.getElementById('binding-detect-note');
+      let hint = bookData?.physical_format || '';
+
+      if (!hint) {
+        try {
+          const editionRes = await fetch(`https://openlibrary.org/isbn/${isbn}.json`);
+          if (editionRes.ok) {
+            const editionJson = await editionRes.json();
+            hint = editionJson.physical_format || editionJson.edition_name || '';
+          }
+        } catch (_) {}
+      }
+
+      const classified = classifyEditionFromText(hint);
+      if (classified) {
+        document.getElementById('format').value = classified.format;
+        document.getElementById('binding').value = classified.binding;
+        syncBindingFieldState();
+        if (noteEl) noteEl.innerText = `Detected from ISBN: ${classified.label}`;
+      } else {
+        document.getElementById('format').value = 'physical';
+        syncBindingFieldState();
+        if (noteEl) noteEl.innerText = 'ISBN did not list print binding — choose Hardcover (HC) or Paperback (PB).';
+      }
+    }
+
+    // Fetch Metadata, Print Binding & Front Cover from Open Library
     async function fetchBookByISBN() {
       const isbn = document.getElementById('isbn').value.replace(/[^0-9X]/gi, '');
       if (!isbn) return;
@@ -1233,6 +1321,9 @@
           if (!document.getElementById('author').value) {
             document.getElementById('author').value = bookData.authors ? bookData.authors.map(a => a.name).join(', ') : '';
           }
+
+          await detectEditionFromISBN(isbn, bookData);
+
           if (bookData.cover && bookData.cover.large && !tempImages.front) {
             tempImages.front = bookData.cover.large;
             document.getElementById('front-status').innerText = 'Fetched from Open Library ✓';
@@ -1277,13 +1368,17 @@
 
       const bookId = Date.now().toString() + '-' + Math.random().toString(36).slice(2, 6);
       const chosenOwner = document.getElementById('book-owner').value || users[0].id;
+      const chosenFormat = document.getElementById('format').value === 'digital' ? 'digital' : 'physical';
+      const chosenBinding = document.getElementById('binding').value === 'paperback' ? 'paperback' : 'hardcover';
+
       const newBook = {
         id: bookId,
         ownerId: chosenOwner,
         isbn: document.getElementById('isbn').value,
         title: document.getElementById('title').value,
         author: document.getElementById('author').value,
-        format: document.getElementById('format').value,
+        format: chosenFormat,
+        binding: chosenBinding,
         shelf: document.getElementById('shelf-tag').value,
         addedAt: Date.now(),
         spineColor: document.getElementById('spine-color').value
@@ -1313,6 +1408,9 @@
       allowDuplicateSave = false;
       document.getElementById('existing-book-banner').classList.add('hidden');
       tempImages = { front: '', spine: '', back: '' };
+      const noteEl = document.getElementById('binding-detect-note');
+      if (noteEl) noteEl.innerText = 'ISBN scan checks print binding; confirm or change HC/PB anytime.';
+      syncBindingFieldState();
       syncSpineColorUI('#5c2d16', 'Matches front cover automatically');
       document.getElementById('front-status').innerText = 'Auto from ISBN or tap to choose photo';
       document.getElementById('spine-status').innerText = 'Tap to choose spine photo';
@@ -1358,8 +1456,8 @@
       return library.filter(b => {
         const userMatch = activeUserId === 'all' || (b.ownerId || users[0].id) === activeUserId;
         if (!userMatch) return false;
-        const formatMatch = currentFormat === 'all' || b.format === currentFormat;
-        if (!formatMatch) return false;
+        if (currentFormat === 'physical' && b.format !== 'physical') return false;
+        if (currentFormat === 'digital' && b.format !== 'digital') return false;
         if (currentShelf === 'Recently Added') {
           if (!(b.shelf === 'Recently Added' || (Date.now() - (b.addedAt || 0) < sevenDaysMs))) return false;
         } else if (currentShelf !== 'all' && b.shelf !== currentShelf) {
@@ -1377,12 +1475,16 @@
       return users.find(u => u.id === id) || users[0];
     }
 
-    // Carousel-only format acronym helper (HC = Hardcover, PB = Paperback, EB = E-book/Digital)
-    function getCarouselFormatCode(fmt) {
-      const val = String(fmt || '').toLowerCase();
-      if (val === 'eb' || val === 'digital' || val === 'ebook' || val === 'e-book') return 'EB';
-      if (val === 'pb' || val === 'paperback') return 'PB';
-      return 'HC';
+    // Carousel badge: EB for Digital, PB for Paperback physical, HC for Hardcover physical
+    function getCarouselFormatCode(book) {
+      if (book.format === 'digital') return 'EB';
+      return book.binding === 'paperback' ? 'PB' : 'HC';
+    }
+
+    function getFormatAndBindingLabel(book) {
+      if (book.format === 'digital') return 'Digital · EB';
+      const printLabel = book.binding === 'paperback' ? 'Paperback (PB)' : 'Hardcover (HC)';
+      return `Physical · ${printLabel}`;
     }
 
     // Render Curio Spine Shelf & Frameless Cover Carousel
@@ -1439,7 +1541,7 @@
         };
 
         const shelfTagLabel = book.shelf || 'Recently Added';
-        const carouselFormatCode = getCarouselFormatCode(book.format);
+        const carouselFormatCode = getCarouselFormatCode(book);
         slide.innerHTML = `
           <div class="well-box aspect-[2/3] relative rounded-xl overflow-hidden shadow-lg border" style="border-color: var(--border-subtle);">
             ${imgs.front 
@@ -1526,7 +1628,7 @@
       document.getElementById('inspect-owner-select').value = owner.id;
       document.getElementById('inspect-title').innerText = book.title;
       document.getElementById('inspect-author').innerText = book.author;
-      document.getElementById('inspect-badge').innerText = book.format;
+      document.getElementById('inspect-badge').innerText = getFormatAndBindingLabel(book);
       document.getElementById('inspect-shelf-badge').innerText = book.shelf || 'Recently Added';
       document.getElementById('inspect-isbn').innerText = `ISBN: ${book.isbn || 'N/A'}`;
 
