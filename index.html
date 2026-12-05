@@ -92,24 +92,24 @@
       background-color: var(--accent-hover);
     }
 
-    /* Reference-Inspired Cabriole Curio Bookshelf */
+    /* Curio Bookshelf */
     .curio-cabinet {
       background: var(--cabinet-wood);
-      border: 3px solid var(--cabinet-trim);
+      border: 2px solid var(--cabinet-trim);
       border-top-left-radius: 26px;
       border-top-right-radius: 26px;
-      border-bottom-left-radius: 12px;
-      border-bottom-right-radius: 12px;
-      padding: 16px 16px 0 16px;
-      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      border-bottom-left-radius: 14px;
+      border-bottom-right-radius: 14px;
+      padding: 14px 14px 2px 14px;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     .curio-crown {
-      height: 14px;
-      margin: -6px 10px 10px 10px;
-      border-bottom: 3px solid var(--cabinet-trim);
-      border-radius: 0 0 28px 28px;
-      opacity: 0.9;
+      height: 10px;
+      margin: -2px 12px 10px 12px;
+      border-bottom: 2px solid var(--cabinet-trim);
+      border-radius: 0 0 26px 26px;
+      opacity: 0.85;
     }
 
     .curio-interior {
@@ -117,19 +117,19 @@
       background:
         repeating-linear-gradient(
           90deg,
-          rgba(0, 0, 0, 0.04) 0px,
-          rgba(0, 0, 0, 0.04) 2px,
+          rgba(0, 0, 0, 0.035) 0px,
+          rgba(0, 0, 0, 0.035) 2px,
           transparent 2px,
           transparent 72px
         ),
         linear-gradient(180deg, var(--cabinet-back) 0%, var(--cabinet-shelf) 100%);
-      border: 3px solid var(--cabinet-trim);
-      border-top-left-radius: 68px;
-      border-top-right-radius: 68px;
-      border-bottom-left-radius: 24px;
-      border-bottom-right-radius: 24px;
-      padding: 26px 16px 14px 16px;
-      box-shadow: inset 0 8px 18px rgba(0, 0, 0, 0.22);
+      border: 2px solid var(--cabinet-trim);
+      border-top-left-radius: 64px;
+      border-top-right-radius: 64px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      padding: 24px 14px 12px 14px;
+      box-shadow: inset 0 8px 18px rgba(0, 0, 0, 0.2);
       overflow: hidden;
     }
 
@@ -139,9 +139,9 @@
       gap: 6px;
       padding: 8px 6px 10px 6px;
       border-bottom: 8px solid var(--cabinet-shelf);
-      box-shadow: 0 3px 0 var(--cabinet-trim), 0 6px 10px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 3px 0 var(--cabinet-trim), 0 6px 10px rgba(0, 0, 0, 0.2);
       overflow-x: auto;
-      min-height: 228px;
+      min-height: 224px;
       scrollbar-width: thin;
       scrollbar-color: var(--accent) var(--cabinet-back);
     }
@@ -150,43 +150,41 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      padding: 8px 14px 2px 14px;
-      position: relative;
+      padding: 6px 14px 2px 14px;
     }
 
     .curio-skirt {
       flex: 1;
-      height: 16px;
+      height: 14px;
       margin: 0 6px;
-      border-bottom: 3px solid var(--cabinet-trim);
+      border-bottom: 2px solid var(--cabinet-trim);
       border-radius: 0 0 22px 22px;
     }
 
     .cabriole-leg {
-      width: 14px;
-      height: 18px;
+      width: 12px;
+      height: 16px;
       background: var(--cabinet-trim);
       border-radius: 0 0 8px 8px;
-      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
     }
 
     .book-spine {
       width: 42px;
-      height: 202px;
+      height: 200px;
       border-radius: 3px 3px 0 0;
       cursor: pointer;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
       position: relative;
       overflow: hidden;
       flex-shrink: 0;
-      box-shadow: -2px 0 5px rgba(0,0,0,0.35), inset 2px 0 4px rgba(255,255,255,0.18);
+      box-shadow: -2px 0 5px rgba(0,0,0,0.32), inset 2px 0 4px rgba(255,255,255,0.16);
       display: flex;
       align-items: center;
       justify-content: center;
     }
     .book-spine:hover, .book-spine.active-spine {
-      transform: translateY(-10px);
-      box-shadow: 0 10px 18px rgba(0, 0, 0, 0.35);
+      transform: translateY(-9px);
+      box-shadow: 0 10px 18px rgba(0, 0, 0, 0.34);
       outline: 2px solid var(--accent);
     }
     .spine-text {
@@ -199,7 +197,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-height: 180px;
+      max-height: 178px;
       padding: 4px;
     }
 
@@ -245,61 +243,25 @@
       scroll-snap-align: center;
       flex: 0 0 var(--slide-w);
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
-      transform: scale(0.92);
-      opacity: 0.7;
+      transform: scale(0.93);
+      opacity: 0.72;
     }
     .carousel-slide.is-centered {
-      transform: scale(1.02);
+      transform: scale(1.01);
       opacity: 1;
     }
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
-
-    /* Aspect Ratio Cropper Frame */
-    .crop-stage {
-      position: relative;
-      width: 100%;
-      height: 310px;
-      background: #090706;
-      border-radius: 12px;
-      overflow: hidden;
-      touch-action: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .crop-frame {
-      position: relative;
-      border: 2px solid var(--accent);
-      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.68);
-      overflow: hidden;
-      pointer-events: none;
-      z-index: 2;
-    }
-    .crop-frame.ratio-cover {
-      width: 168px;
-      height: 252px; /* 2:3 */
-    }
-    .crop-frame.ratio-spine {
-      width: 56px;
-      height: 280px; /* 1:5 */
-    }
-    #crop-preview-img {
-      position: relative;
-      z-index: 1;
-      transform-origin: center center;
-      will-change: transform, width, height;
-    }
   </style>
 </head>
 <body class="min-h-screen pb-20 select-none platform-mobile-browser">
 
-  <!-- Streamlined Header with Centered Title, Search & Add Button Below Search -->
+  <!-- Refined Header with Centered Title, Search, Add Button Below Search & Tidy Filters -->
   <header class="surface-card px-4 py-3.5 border-b sticky top-0 z-20 space-y-2.5 backdrop-blur-md">
     <div class="text-center">
       <h1 class="font-serif-academia text-2xl sm:text-3xl font-bold text-acc tracking-tight leading-none">Bookish Archive</h1>
-      <p class="text-[11px] text-sec mt-1" id="book-count">Loading IndexedDB...</p>
+      <p class="text-[11px] text-sec mt-1" id="book-count">Opening your archive...</p>
     </div>
 
     <div class="max-w-4xl mx-auto flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
@@ -309,26 +271,26 @@
           id="search-input"
           oninput="setSearchQuery(this.value)"
           placeholder="Search title, author, or ISBN..."
-          class="elevated-box border w-full rounded-lg pl-3 pr-8 py-1.5 text-xs focus:outline-none"
+          class="elevated-box border w-full rounded-lg pl-3 pr-8 py-2 text-xs focus:outline-none"
         />
         <button
           type="button"
           onclick="clearSearchQuery()"
           title="Clear search"
-          class="text-mut hover:text-acc text-xs absolute right-2.5 top-1/2 -translate-y-1/2"
+          class="text-mut hover:text-acc text-sm absolute right-2.5 top-1/2 -translate-y-1/2 leading-none"
         >&times;</button>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="toggleTheme()" id="theme-toggle-btn" title="Switch Academia Theme" class="elevated-box border px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 transition hover:opacity-90">
+        <button onclick="toggleTheme()" id="theme-toggle-btn" title="Switch Academia Theme" class="elevated-box border px-2.5 py-2 rounded-lg text-xs font-medium flex items-center gap-1 transition hover:opacity-90">
           <span id="theme-icon">📜</span>
           <span id="theme-label" class="hidden md:inline">Light Academia</span>
         </button>
 
         <div class="well-box flex gap-0.5 p-1 rounded-lg border">
-          <button onclick="setFormatFilter('all')" data-format="all" class="fmt-btn px-2 py-0.5 rounded-md text-xs font-medium">All</button>
-          <button onclick="setFormatFilter('physical')" data-format="physical" class="fmt-btn px-2 py-0.5 rounded-md text-xs font-medium">Physical</button>
-          <button onclick="setFormatFilter('digital')" data-format="digital" class="fmt-btn px-2 py-0.5 rounded-md text-xs font-medium">Digital</button>
+          <button onclick="setFormatFilter('all')" data-format="all" class="fmt-btn px-2 py-1 rounded-md text-xs font-medium">All</button>
+          <button onclick="setFormatFilter('physical')" data-format="physical" class="fmt-btn px-2 py-1 rounded-md text-xs font-medium">Physical</button>
+          <button onclick="setFormatFilter('digital')" data-format="digital" class="fmt-btn px-2 py-1 rounded-md text-xs font-medium">Digital</button>
         </div>
       </div>
     </div>
@@ -351,12 +313,12 @@
   </header>
 
   <!-- Main Content: Curio Spine Shelf Above Frameless Cover Carousel -->
-  <main class="max-w-4xl mx-auto p-4 space-y-6">
+  <main class="max-w-4xl mx-auto p-4 sm:p-6 space-y-7">
 
     <!-- Curio Cabinet Spine Shelf -->
-    <section>
-      <div class="flex justify-between items-center mb-2 px-1">
-        <h2 class="text-xs uppercase tracking-widest text-sec font-semibold">Curio Spine Shelf (Tap Spine to Inspect)</h2>
+    <section class="space-y-2.5">
+      <div class="flex justify-between items-center px-1">
+        <h2 class="text-xs uppercase tracking-widest text-sec font-semibold">Curio Spine Shelf</h2>
         <span class="text-[11px] text-mut" id="active-shelf-label">Showing: All Shelves</span>
       </div>
       <div class="curio-cabinet">
@@ -373,15 +335,15 @@
     </section>
 
     <!-- Frameless Platform-Adaptive Cover Carousel -->
-    <section class="carousel-section pt-1 pb-2 relative">
-      <div class="px-1 flex justify-between items-center mb-1">
+    <section class="carousel-section pt-1 pb-2 relative space-y-1">
+      <div class="px-1 flex justify-between items-center">
         <div class="flex items-center gap-2">
           <h2 class="text-xs uppercase tracking-widest text-sec font-semibold" id="carousel-heading">Cover Carousel</h2>
           <span id="platform-badge" class="elevated-box border text-[10px] px-2 py-0.5 rounded-full text-mut">Mobile Web</span>
         </div>
         <div class="flex gap-2">
-          <button onclick="stepCarousel(-1)" aria-label="Previous book" class="elevated-box border w-7 h-7 rounded-full flex items-center justify-center text-sm hover:opacity-80">‹</button>
-          <button onclick="stepCarousel(1)" aria-label="Next book" class="elevated-box border w-7 h-7 rounded-full flex items-center justify-center text-sm hover:opacity-80">›</button>
+          <button onclick="stepCarousel(-1)" aria-label="Previous book" class="elevated-box border w-8 h-8 rounded-full flex items-center justify-center text-sm hover:opacity-80 transition">‹</button>
+          <button onclick="stepCarousel(1)" aria-label="Next book" class="elevated-box border w-8 h-8 rounded-full flex items-center justify-center text-sm hover:opacity-80 transition">›</button>
         </div>
       </div>
 
@@ -391,44 +353,6 @@
 
   </main>
 
-  <!-- Aspect Ratio Framing, PDF/Doc Scan-to-Fit & Cropper Modal -->
-  <div id="crop-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md hidden items-center justify-center p-4 z-[60]">
-    <div class="surface-card border rounded-2xl max-w-md w-full p-5 space-y-3.5 shadow-2xl">
-      <div class="flex justify-between items-center">
-        <div>
-          <h3 class="font-serif-academia text-xl font-bold text-acc" id="crop-title">Frame Photo</h3>
-          <p class="text-[11px] text-sec" id="crop-ratio-desc">Target Ratio: 2:3 Portrait</p>
-        </div>
-        <button type="button" onclick="closeCropModal()" class="text-sec hover:opacity-75 text-2xl leading-none">&times;</button>
-      </div>
-
-      <div class="crop-stage" id="crop-stage" onpointerdown="startCropDrag(event)" onpointermove="moveCropDrag(event)" onpointerup="endCropDrag()" onpointercancel="endCropDrag()">
-        <img id="crop-preview-img" alt="Crop preview" class="max-w-none select-none pointer-events-none" />
-        <div id="crop-frame" class="crop-frame ratio-cover"></div>
-      </div>
-
-      <div class="well-box border p-3 rounded-xl space-y-2.5">
-        <div class="flex items-center justify-between gap-3">
-          <span class="text-xs text-sec font-medium">Zoom</span>
-          <input type="range" id="crop-zoom" min="0.25" max="3" step="0.05" value="1" oninput="updateCropZoom(this.value)" class="flex-1 accent-amber-500" />
-          <span id="crop-zoom-val" class="text-xs text-mut w-11 text-right">100%</span>
-        </div>
-
-        <div class="grid grid-cols-3 gap-1.5">
-          <button type="button" onclick="docScanToFit()" class="btn-accent px-2 py-1.5 rounded-lg text-[11px] font-bold">📄 Doc Scan-Fit</button>
-          <button type="button" onclick="fitFullPhotoInRatio()" class="elevated-box border px-2 py-1.5 rounded-lg text-[11px] font-medium hover:opacity-85">Fit Full</button>
-          <button type="button" onclick="resetCropTransform()" class="elevated-box border px-2 py-1.5 rounded-lg text-[11px] text-sec hover:opacity-85">Reset</button>
-        </div>
-        <p id="doc-scan-status" class="text-[10px] text-mut">Doc Scan-Fit trims margins & sharpens page/spine edges like a PDF scan.</p>
-      </div>
-
-      <div class="flex gap-2 pt-1">
-        <button type="button" onclick="closeCropModal()" class="elevated-box border flex-1 py-2.5 rounded-xl text-xs font-semibold">Cancel</button>
-        <button type="button" onclick="applyCroppedImage()" class="btn-accent flex-1 py-2.5 rounded-xl text-xs font-bold shadow">Use Fitted Photo</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Manage Household Users Modal -->
   <div id="users-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
     <div class="surface-card border rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
@@ -436,7 +360,7 @@
         <h3 class="font-serif-academia text-xl font-bold text-acc">Household Readers</h3>
         <button onclick="closeUsersModal()" class="text-sec hover:opacity-75 text-2xl leading-none">&times;</button>
       </div>
-      <p class="text-xs text-sec">Each household member gets their own separate bookshelf, carousel, and reading status tags.</p>
+      <p class="text-xs text-sec leading-relaxed">Give each reader or friend their own shelf view, theme preference, and reading status tags.</p>
 
       <form onsubmit="addNewUser(event)" class="flex gap-2">
         <input type="text" id="new-user-name" placeholder="Reader name (e.g. Alex)" required class="elevated-box border flex-1 rounded-lg px-3 py-2 text-sm focus:outline-none" />
@@ -463,16 +387,14 @@
         <button onclick="closeAddModal()" class="text-sec hover:opacity-75 text-2xl leading-none">&times;</button>
       </div>
 
-      <div class="well-box border p-2.5 rounded-xl space-y-1.5">
-        <span class="text-[11px] text-sec font-medium block">Assign Shelf Tag Before Scanning or Saving:</span>
+      <div class="well-box border p-3 rounded-xl space-y-2">
+        <span class="text-[11px] uppercase tracking-wider text-mut font-semibold block">1. Lookup & Shelf Tag</span>
         <div class="grid grid-cols-3 gap-1.5">
           <button type="button" onclick="pickModalShelfTag('Recently Added')" data-modal-shelf="Recently Added" class="modal-shelf-btn border rounded-lg py-1.5 px-2 text-xs font-medium transition">✨ Recent</button>
           <button type="button" onclick="pickModalShelfTag('TBR')" data-modal-shelf="TBR" class="modal-shelf-btn border rounded-lg py-1.5 px-2 text-xs font-medium transition">📚 TBR</button>
           <button type="button" onclick="pickModalShelfTag('Read')" data-modal-shelf="Read" class="modal-shelf-btn border rounded-lg py-1.5 px-2 text-xs font-medium transition">✅ Read</button>
         </div>
-      </div>
 
-      <div class="space-y-2">
         <button type="button" id="toggle-camera-btn" onclick="toggleCameraScanner()" class="elevated-box border w-full py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 hover:opacity-90">
           <span>📷 Start ISBN Camera Scanner</span>
         </button>
@@ -495,6 +417,7 @@
       </div>
 
       <form id="book-form" onsubmit="saveBook(event)" class="space-y-3">
+        <span class="text-[11px] uppercase tracking-wider text-mut font-semibold block">2. Book Details</span>
         <div class="flex gap-2">
           <input type="text" id="isbn" oninput="checkExistingBookMatch()" placeholder="ISBN (e.g. 9780140449136)" class="elevated-box border flex-1 rounded-lg px-3 py-2 text-sm focus:outline-none" />
           <button type="button" onclick="fetchBookByISBN()" class="btn-accent px-3 py-2 rounded-lg text-xs font-semibold">Lookup</button>
@@ -529,7 +452,7 @@
           <div class="flex items-center gap-2 min-w-0">
             <span id="spine-swatch-preview" class="w-4 h-7 rounded-sm border shrink-0 shadow-inner" style="background-color: #5c2d16; border-color: var(--border-subtle);"></span>
             <div class="truncate">
-              <span class="text-xs text-sec block leading-tight">Fallback Spine Color</span>
+              <span class="text-xs text-sec block leading-tight">Spine Accent Color</span>
               <span id="spine-color-hint" class="text-[10px] text-mut block truncate">Matches front cover automatically</span>
             </div>
           </div>
@@ -537,32 +460,32 @@
         </div>
 
         <div class="space-y-2 pt-2 border-t" style="border-color: var(--border-subtle);">
-          <p class="text-xs text-sec font-medium">Cover & Spine Camera (Auto-Oriented & PDF/Doc Scan-Fit):</p>
-          
-          <label class="elevated-box border block text-xs p-2.5 rounded-lg cursor-pointer hover:opacity-90">
-            <div class="flex justify-between items-center">
-              <span class="text-acc font-semibold">1. Front Cover</span>
-              <span class="text-[10px] px-2 py-0.5 rounded well-box text-sec font-mono">2:3 Scan</span>
+          <span class="text-[11px] uppercase tracking-wider text-mut font-semibold block">3. Cover & Spine Photos (Optional)</span>
+
+          <label class="elevated-box border flex items-center justify-between gap-3 text-xs p-2.5 rounded-lg cursor-pointer hover:opacity-90">
+            <div class="min-w-0">
+              <span class="text-acc font-semibold block">1. Front Cover</span>
+              <span id="front-status" class="text-sec block mt-0.5 truncate">Auto from ISBN or tap to choose photo</span>
             </div>
-            <span id="front-status" class="text-sec block mt-0.5">Auto from ISBN or tap camera to scan 2:3</span>
+            <img id="front-thumb" alt="" class="w-8 h-12 rounded object-cover hidden shrink-0 border" style="border-color: var(--border-subtle);" />
             <input type="file" accept="image/*" capture="environment" onchange="handleImageUpload(event, 'front')" class="hidden" />
           </label>
 
-          <label class="elevated-box border block text-xs p-2.5 rounded-lg cursor-pointer hover:opacity-90">
-            <div class="flex justify-between items-center">
-              <span class="text-acc font-semibold">2. Spine Photo</span>
-              <span class="text-[10px] px-2 py-0.5 rounded well-box text-sec font-mono">1:5 Scan</span>
+          <label class="elevated-box border flex items-center justify-between gap-3 text-xs p-2.5 rounded-lg cursor-pointer hover:opacity-90">
+            <div class="min-w-0">
+              <span class="text-acc font-semibold block">2. Spine Photo</span>
+              <span id="spine-status" class="text-sec block mt-0.5 truncate">Tap to choose spine photo</span>
             </div>
-            <span id="spine-status" class="text-sec block mt-0.5">Tap camera to scan-fit tall 1:5 spine</span>
+            <img id="spine-thumb" alt="" class="w-4 h-12 rounded object-cover hidden shrink-0 border" style="border-color: var(--border-subtle);" />
             <input type="file" accept="image/*" capture="environment" onchange="handleImageUpload(event, 'spine')" class="hidden" />
           </label>
 
-          <label class="elevated-box border block text-xs p-2.5 rounded-lg cursor-pointer hover:opacity-90">
-            <div class="flex justify-between items-center">
-              <span class="text-acc font-semibold">3. Back Cover</span>
-              <span class="text-[10px] px-2 py-0.5 rounded well-box text-sec font-mono">2:3 Scan</span>
+          <label class="elevated-box border flex items-center justify-between gap-3 text-xs p-2.5 rounded-lg cursor-pointer hover:opacity-90">
+            <div class="min-w-0">
+              <span class="text-acc font-semibold block">3. Back Cover</span>
+              <span id="back-status" class="text-sec block mt-0.5 truncate">Tap to choose back cover photo</span>
             </div>
-            <span id="back-status" class="text-sec block mt-0.5">Tap camera to scan-fit 2:3 back cover</span>
+            <img id="back-thumb" alt="" class="w-8 h-12 rounded object-cover hidden shrink-0 border" style="border-color: var(--border-subtle);" />
             <input type="file" accept="image/*" capture="environment" onchange="handleImageUpload(event, 'back')" class="hidden" />
           </label>
         </div>
@@ -603,27 +526,38 @@
         </div>
       </div>
 
-      <div class="well-box border p-4 rounded-xl">
-        <p class="text-[11px] text-center text-mut mb-3">Full Jacket View — Back (2:3) • Spine (1:5) • Front (2:3)</p>
-        <div class="flex justify-center items-center gap-2 h-60">
-          <div class="elevated-box border aspect-[2/3] h-full rounded-l-md overflow-hidden flex items-center justify-center relative">
-            <img id="inspect-back" class="w-full h-full object-cover hidden" alt="Back Cover" />
-            <span id="inspect-back-placeholder" class="text-xs text-mut text-center px-2">No Back Cover (2:3)</span>
+      <div class="well-box border p-4 rounded-xl space-y-2">
+        <p class="text-[11px] text-center text-mut">Full Jacket View</p>
+        <div class="flex justify-center items-center gap-2.5 h-60">
+          <div class="flex flex-col items-center h-full gap-1">
+            <div class="elevated-box border aspect-[2/3] flex-1 min-h-0 rounded-l-md overflow-hidden flex items-center justify-center relative">
+              <img id="inspect-back" class="w-full h-full object-cover hidden" alt="Back Cover" />
+              <span id="inspect-back-placeholder" class="text-[11px] text-mut text-center px-2">No Back</span>
+            </div>
+            <span class="text-[10px] text-mut">Back</span>
           </div>
-          <div id="inspect-spine-box" class="aspect-[1/5] h-full overflow-hidden border-y flex items-center justify-center relative shadow-inner" style="border-color: var(--border-subtle);">
-            <img id="inspect-spine" class="w-full h-full object-cover hidden" alt="Book Spine" />
-            <span id="inspect-spine-text" class="spine-text text-stone-100 text-[11px]">Title</span>
+
+          <div class="flex flex-col items-center h-full gap-1">
+            <div id="inspect-spine-box" class="aspect-[1/5] flex-1 min-h-0 overflow-hidden border-y flex items-center justify-center relative shadow-inner" style="border-color: var(--border-subtle);">
+              <img id="inspect-spine" class="w-full h-full object-cover hidden" alt="Book Spine" />
+              <span id="inspect-spine-text" class="spine-text text-stone-100 text-[11px]">Title</span>
+            </div>
+            <span class="text-[10px] text-mut">Spine</span>
           </div>
-          <div class="elevated-box border aspect-[2/3] h-full rounded-r-md overflow-hidden flex items-center justify-center relative">
-            <img id="inspect-front" class="w-full h-full object-cover hidden" alt="Front Cover" />
-            <span id="inspect-front-placeholder" class="text-xs text-mut text-center px-2">No Front Cover (2:3)</span>
+
+          <div class="flex flex-col items-center h-full gap-1">
+            <div class="elevated-box border aspect-[2/3] flex-1 min-h-0 rounded-r-md overflow-hidden flex items-center justify-center relative">
+              <img id="inspect-front" class="w-full h-full object-cover hidden" alt="Front Cover" />
+              <span id="inspect-front-placeholder" class="text-[11px] text-mut text-center px-2">No Front</span>
+            </div>
+            <span class="text-[10px] text-mut">Front</span>
           </div>
         </div>
       </div>
 
       <div class="flex justify-between items-center text-xs text-sec">
         <span id="inspect-isbn">ISBN: —</span>
-        <button onclick="deleteCurrentBook()" class="text-red-500 hover:underline font-medium">Delete Book</button>
+        <button onclick="deleteCurrentBook()" class="text-red-500 hover:underline font-medium">Remove Volume</button>
       </div>
     </div>
   </div>
@@ -664,12 +598,6 @@
       }
     });
 
-    const RATIO_SPECS = {
-      front: { label: 'Front Cover', ratio: 2 / 3, ratioText: '2:3 Portrait Cover', outW: 600, outH: 900, frameClass: 'ratio-cover' },
-      back:  { label: 'Back Cover',  ratio: 2 / 3, ratioText: '2:3 Portrait Back',  outW: 600, outH: 900, frameClass: 'ratio-cover' },
-      spine: { label: 'Book Spine',  ratio: 1 / 5, ratioText: '1:5 Narrow Spine',   outW: 180, outH: 900, frameClass: 'ratio-spine' }
-    };
-
     const DEFAULT_USERS = [
       { id: 'user-1', name: 'My Library', icon: '🕯️', theme: 'dark' },
       { id: 'user-2', name: 'Partner', icon: '📖', theme: 'light' }
@@ -690,21 +618,6 @@
     let activeCarouselIndex = 0;
     let matchedExistingBook = null;
     let allowDuplicateSave = false;
-
-    // Cropper & PDF/Doc Scan State
-    let cropSide = 'front';
-    let cropSourceCanvas = null;
-    let cropSourceDataUrl = '';
-    let cropNaturalW = 1;
-    let cropNaturalH = 1;
-    let cropZoom = 1;
-    let cropPanX = 0;
-    let cropPanY = 0;
-    let cropDocScanActive = false;
-    let cropDragging = false;
-    let cropLastX = 0;
-    let cropLastY = 0;
-
     let currentTheme = localStorage.getItem('bookish_theme') || 'dark';
 
     function detectAndApplyPlatformClass() {
@@ -856,8 +769,6 @@
       const initialUser = users.find(u => u.id === activeUserId);
       const targetTheme = (initialUser && initialUser.theme) ? initialUser.theme : currentTheme;
       await applyTheme(targetTheme, { persistUser: false });
-
-      runArchiveSelfTest();
     }
 
     function hydrateState(booksArr, imgsArr) {
@@ -1291,6 +1202,18 @@
       document.getElementById('title').focus();
     }
 
+    function setPhotoThumbnail(side, src) {
+      const thumb = document.getElementById(`${side}-thumb`);
+      if (!thumb) return;
+      if (src) {
+        thumb.src = src;
+        thumb.classList.remove('hidden');
+      } else {
+        thumb.removeAttribute('src');
+        thumb.classList.add('hidden');
+      }
+    }
+
     // Fetch Metadata & Front Cover from Open Library
     async function fetchBookByISBN() {
       const isbn = document.getElementById('isbn').value.replace(/[^0-9X]/gi, '');
@@ -1312,7 +1235,8 @@
           }
           if (bookData.cover && bookData.cover.large && !tempImages.front) {
             tempImages.front = bookData.cover.large;
-            document.getElementById('front-status').innerText = 'Fetched from Open Library (2:3 ready) ✓';
+            document.getElementById('front-status').innerText = 'Fetched from Open Library ✓';
+            setPhotoThumbnail('front', tempImages.front);
             await matchSpineColorToFrontCover(tempImages.front);
           }
           checkExistingBookMatch();
@@ -1324,327 +1248,23 @@
       }
     }
 
-    // Auto-Orient Image (Vertical vs Horizontal) & Open Cropper
-    async function createOrientedCanvasFromFile(file) {
-      if (typeof createImageBitmap === 'function') {
-        try {
-          const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
-          const canvas = document.createElement('canvas');
-          canvas.width = bitmap.width;
-          canvas.height = bitmap.height;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(bitmap, 0, 0);
-          bitmap.close();
-          return canvas;
-        } catch (_) {}
-      }
-
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement('canvas');
-            canvas.width = img.naturalWidth || img.width;
-            canvas.height = img.naturalHeight || img.height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0);
-            resolve(canvas);
-          };
-          img.onerror = reject;
-          img.src = e.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    // PDF/Doc Scan-to-Fit: trims outer borders/margins & boosts page contrast
-    function buildDocScannedCanvas(sourceCanvas) {
-      const w = sourceCanvas.width;
-      const h = sourceCanvas.height;
-      const sampleCanvas = document.createElement('canvas');
-      const maxDim = 420;
-      const scale = Math.min(1, maxDim / Math.max(w, h));
-      sampleCanvas.width = Math.max(1, Math.round(w * scale));
-      sampleCanvas.height = Math.max(1, Math.round(h * scale));
-
-      const sctx = sampleCanvas.getContext('2d');
-      sctx.drawImage(sourceCanvas, 0, 0, sampleCanvas.width, sampleCanvas.height);
-
-      let minX = 0, minY = 0, maxX = sampleCanvas.width - 1, maxY = sampleCanvas.height - 1;
-      try {
-        const imgData = sctx.getImageData(0, 0, sampleCanvas.width, sampleCanvas.height).data;
-        const sw = sampleCanvas.width;
-        const sh = sampleCanvas.height;
-        const borderAvg = (idx) => (imgData[idx] + imgData[idx + 1] + imgData[idx + 2]) / 3;
-        const bgSample = borderAvg(0);
-        const threshold = 24;
-
-        let top = 0, bottom = sh - 1, left = 0, right = sw - 1;
-        while (top < sh * 0.25) {
-          let diffs = 0;
-          for (let x = 0; x < sw; x += 4) {
-            const i = (top * sw + x) * 4;
-            if (Math.abs(borderAvg(i) - bgSample) > threshold) diffs++;
-          }
-          if (diffs > sw / 24) break;
-          top++;
-        }
-        while (bottom > sh * 0.75) {
-          let diffs = 0;
-          for (let x = 0; x < sw; x += 4) {
-            const i = (bottom * sw + x) * 4;
-            if (Math.abs(borderAvg(i) - bgSample) > threshold) diffs++;
-          }
-          if (diffs > sw / 24) break;
-          bottom--;
-        }
-        while (left < sw * 0.25) {
-          let diffs = 0;
-          for (let y = top; y < bottom; y += 4) {
-            const i = (y * sw + left) * 4;
-            if (Math.abs(borderAvg(i) - bgSample) > threshold) diffs++;
-          }
-          if (diffs > (bottom - top) / 24) break;
-          left++;
-        }
-        while (right > sw * 0.75) {
-          let diffs = 0;
-          for (let y = top; y < bottom; y += 4) {
-            const i = (y * sw + right) * 4;
-            if (Math.abs(borderAvg(i) - bgSample) > threshold) diffs++;
-          }
-          if (diffs > (bottom - top) / 24) break;
-          right--;
-        }
-
-        if (right - left > sw * 0.45 && bottom - top > sh * 0.45) {
-          minX = left / sw;
-          minY = top / sh;
-          maxX = right / sw;
-          maxY = bottom / sh;
-        }
-      } catch (_) {}
-
-      const cropX = Math.round(minX * w);
-      const cropY = Math.round(minY * h);
-      const cropW = Math.max(10, Math.round((maxX - minX) * w));
-      const cropH = Math.max(10, Math.round((maxY - minY) * h));
-
-      const docCanvas = document.createElement('canvas');
-      docCanvas.width = cropW;
-      docCanvas.height = cropH;
-      const dctx = docCanvas.getContext('2d');
-      dctx.filter = 'contrast(1.18) brightness(1.04) saturate(1.06)';
-      dctx.drawImage(sourceCanvas, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
-      dctx.filter = 'none';
-      return docCanvas;
-    }
-
-    function docScanToFit() {
-      if (!cropSourceCanvas) return;
-      cropDocScanActive = true;
-      const scanned = buildDocScannedCanvas(cropSourceCanvas);
-      cropSourceCanvas = scanned;
-      cropNaturalW = scanned.width;
-      cropNaturalH = scanned.height;
-      cropSourceDataUrl = scanned.toDataURL('image/jpeg', 0.9);
-
-      const preview = document.getElementById('crop-preview-img');
-      preview.src = cropSourceDataUrl;
-
-      const spec = RATIO_SPECS[cropSide];
-      const orientationLabel = cropNaturalH >= cropNaturalW ? 'Vertical Scan' : 'Horizontal Scan';
-      document.getElementById('crop-ratio-desc').innerText = `${orientationLabel} (${cropNaturalW}×${cropNaturalH}) → ${spec.ratioText}`;
-      document.getElementById('doc-scan-status').innerText = 'PDF/Doc Scan-Fit applied: margins trimmed & edges leveled.';
-
-      resetCropTransform();
-    }
-
-    async function handleImageUpload(event, side) {
+    // Direct Photo Handler
+    function handleImageUpload(event, side) {
       const file = event.target.files[0];
       event.target.value = '';
       if (!file) return;
 
-      try {
-        const orientedCanvas = await createOrientedCanvasFromFile(file);
-        openCropModal(side, orientedCanvas);
-      } catch (err) {
-        console.error('Could not load image:', err);
-      }
-    }
-
-    function openCropModal(side, orientedCanvas) {
-      cropSide = side;
-      cropSourceCanvas = orientedCanvas;
-      cropNaturalW = orientedCanvas.width;
-      cropNaturalH = orientedCanvas.height;
-      cropDocScanActive = false;
-      cropSourceDataUrl = orientedCanvas.toDataURL('image/jpeg', 0.9);
-
-      const spec = RATIO_SPECS[side];
-      const orientationLabel = cropNaturalH >= cropNaturalW ? 'Vertical Photo' : 'Horizontal Photo';
-
-      document.getElementById('crop-title').innerText = `Frame ${spec.label}`;
-      document.getElementById('crop-ratio-desc').innerText = `${orientationLabel} (${cropNaturalW}×${cropNaturalH}) → ${spec.ratioText}`;
-      document.getElementById('doc-scan-status').innerText = 'Doc Scan-Fit trims margins & sharpens page/spine edges like a PDF scan.';
-
-      const frame = document.getElementById('crop-frame');
-      frame.className = `crop-frame ${spec.frameClass}`;
-
-      const preview = document.getElementById('crop-preview-img');
-      preview.src = cropSourceDataUrl;
-
-      document.getElementById('crop-modal').classList.replace('hidden', 'flex');
-      requestAnimationFrame(() => resetCropTransform());
-    }
-
-    function getFrameSize() {
-      const frame = document.getElementById('crop-frame');
-      const spec = RATIO_SPECS[cropSide];
-      const fallbackW = spec.frameClass === 'ratio-spine' ? 56 : 168;
-      const fallbackH = spec.frameClass === 'ratio-spine' ? 280 : 252;
-      return {
-        frameW: frame?.offsetWidth || fallbackW,
-        frameH: frame?.offsetHeight || fallbackH
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const result = e.target.result;
+        tempImages[side] = result;
+        document.getElementById(`${side}-status`).innerText = 'Photo attached ✓';
+        setPhotoThumbnail(side, result);
+        if (side === 'front') {
+          await matchSpineColorToFrontCover(result);
+        }
       };
-    }
-
-    function getBaseCoverDimensions(frameW, frameH) {
-      const imgRatio = cropNaturalW / cropNaturalH;
-      const frameRatio = frameW / frameH;
-      if (imgRatio > frameRatio) {
-        return { baseW: frameH * imgRatio, baseH: frameH };
-      }
-      return { baseW: frameW, baseH: frameW / imgRatio };
-    }
-
-    function resetCropTransform() {
-      if (!cropSourceCanvas) return;
-      const { frameW, frameH } = getFrameSize();
-      const { baseW, baseH } = getBaseCoverDimensions(frameW, frameH);
-
-      const preview = document.getElementById('crop-preview-img');
-      preview.dataset.baseW = baseW;
-      preview.dataset.baseH = baseH;
-
-      cropZoom = 1;
-      cropPanX = 0;
-      cropPanY = 0;
-      document.getElementById('crop-zoom').value = '1';
-      renderCropPreview();
-    }
-
-    function fitFullPhotoInRatio() {
-      if (!cropSourceCanvas) return;
-      const { frameW, frameH } = getFrameSize();
-      const { baseW, baseH } = getBaseCoverDimensions(frameW, frameH);
-
-      const fitScale = Math.min(frameW / baseW, frameH / baseH);
-      cropZoom = Math.max(0.25, Math.min(3, fitScale));
-      cropPanX = 0;
-      cropPanY = 0;
-
-      const preview = document.getElementById('crop-preview-img');
-      preview.dataset.baseW = baseW;
-      preview.dataset.baseH = baseH;
-
-      document.getElementById('crop-zoom').value = cropZoom.toFixed(2);
-      renderCropPreview();
-    }
-
-    function updateCropZoom(val) {
-      cropZoom = Math.max(0.25, Math.min(3, parseFloat(val) || 1));
-      renderCropPreview();
-    }
-
-    function renderCropPreview() {
-      const preview = document.getElementById('crop-preview-img');
-      const { frameW, frameH } = getFrameSize();
-      const { baseW, baseH } = getBaseCoverDimensions(frameW, frameH);
-
-      preview.dataset.baseW = baseW;
-      preview.dataset.baseH = baseH;
-      preview.style.width = `${baseW}px`;
-      preview.style.height = `${baseH}px`;
-      preview.style.transform = `translate3d(${cropPanX}px, ${cropPanY}px, 0) scale(${cropZoom})`;
-      document.getElementById('crop-zoom-val').innerText = `${Math.round(cropZoom * 100)}%`;
-    }
-
-    function startCropDrag(e) {
-      e.preventDefault();
-      cropDragging = true;
-      cropLastX = e.clientX;
-      cropLastY = e.clientY;
-    }
-
-    function moveCropDrag(e) {
-      if (!cropDragging) return;
-      cropPanX += e.clientX - cropLastX;
-      cropPanY += e.clientY - cropLastY;
-      cropLastX = e.clientX;
-      cropLastY = e.clientY;
-      renderCropPreview();
-    }
-
-    function endCropDrag() {
-      cropDragging = false;
-    }
-
-    function closeCropModal() {
-      cropDragging = false;
-      document.getElementById('crop-modal').classList.replace('flex', 'hidden');
-    }
-
-    function renderCanvasToTargetRatio(sourceCanvas, side, zoom = 1, panX = 0, panY = 0) {
-      const spec = RATIO_SPECS[side];
-      const { frameW, frameH } = getFrameSize();
-      const imgRatio = sourceCanvas.width / sourceCanvas.height;
-      const frameRatio = frameW / frameH;
-      const baseW = imgRatio > frameRatio ? frameH * imgRatio : frameW;
-      const baseH = imgRatio > frameRatio ? frameH : frameW / imgRatio;
-
-      const dispW = baseW * zoom;
-      const dispH = baseH * zoom;
-
-      const outCanvas = document.createElement('canvas');
-      outCanvas.width = spec.outW;
-      outCanvas.height = spec.outH;
-      const ctx = outCanvas.getContext('2d');
-
-      ctx.fillStyle = currentTheme === 'dark' ? '#140f0d' : '#efe6d5';
-      ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
-
-      const scaleToOutput = outCanvas.width / frameW;
-      const imgLeftInFrame = (frameW - dispW) / 2 + panX;
-      const imgTopInFrame = (frameH - dispH) / 2 + panY;
-
-      ctx.drawImage(
-        sourceCanvas,
-        imgLeftInFrame * scaleToOutput,
-        imgTopInFrame * scaleToOutput,
-        dispW * scaleToOutput,
-        dispH * scaleToOutput
-      );
-
-      return outCanvas.toDataURL('image/jpeg', 0.82);
-    }
-
-    async function applyCroppedImage() {
-      if (!cropSourceCanvas) return;
-      const spec = RATIO_SPECS[cropSide];
-      const dataUrl = renderCanvasToTargetRatio(cropSourceCanvas, cropSide, cropZoom, cropPanX, cropPanY);
-      tempImages[cropSide] = dataUrl;
-
-      const modeTag = cropDocScanActive ? 'PDF/Doc Scan-Fit' : spec.ratioText;
-      document.getElementById(`${cropSide}-status`).innerText = `Fitted (${modeTag}) ✓`;
-
-      if (cropSide === 'front') {
-        await matchSpineColorToFrontCover(dataUrl);
-      }
-
-      closeCropModal();
+      reader.readAsDataURL(file);
     }
 
     async function saveBook(e) {
@@ -1694,9 +1314,12 @@
       document.getElementById('existing-book-banner').classList.add('hidden');
       tempImages = { front: '', spine: '', back: '' };
       syncSpineColorUI('#5c2d16', 'Matches front cover automatically');
-      document.getElementById('front-status').innerText = 'Auto from ISBN or tap camera to scan 2:3';
-      document.getElementById('spine-status').innerText = 'Tap camera to scan-fit tall 1:5 spine';
-      document.getElementById('back-status').innerText = 'Tap camera to scan-fit 2:3 back cover';
+      document.getElementById('front-status').innerText = 'Auto from ISBN or tap to choose photo';
+      document.getElementById('spine-status').innerText = 'Tap to choose spine photo';
+      document.getElementById('back-status').innerText = 'Tap to choose back cover photo';
+      setPhotoThumbnail('front', '');
+      setPhotoThumbnail('spine', '');
+      setPhotoThumbnail('back', '');
     }
 
     // Filters & Theme-Aware Pill Styling
@@ -1767,8 +1390,8 @@
       const filtered = getFilteredBooks();
       const activeUser = users.find(u => u.id === activeUserId);
       const userTitle = activeUser ? `${activeUser.icon} ${activeUser.name}` : '🏠 All Household';
-      document.getElementById('carousel-heading').innerText = `${userTitle} — Cover Carousel (2:3)`;
-      document.getElementById('book-count').innerText = `${filtered.length} Volume${filtered.length === 1 ? '' : 's'} Shown (${library.length} Household Total)`;
+      document.getElementById('carousel-heading').innerText = `${userTitle} — Cover Carousel`;
+      document.getElementById('book-count').innerText = `${filtered.length} Volume${filtered.length === 1 ? '' : 's'} Shown · ${library.length} Total in Archive`;
 
       const shelf = document.getElementById('bookshelf');
       const carousel = document.getElementById('cover-carousel');
@@ -1778,10 +1401,12 @@
       dots.innerHTML = '';
 
       if (filtered.length === 0) {
-        shelf.innerHTML = `<div class="w-full py-12 text-center text-xs" style="color: var(--cabinet-wood);">No spines match the current filter.</div>`;
-        carousel.innerHTML = `<div class="w-full py-12 text-center text-sm text-sec">No volumes on ${userTitle}'s shelf yet. Tap "+ Add Book / 📷 Scan ISBN" to catalog one.</div>`;
+        shelf.innerHTML = `<div class="w-full py-12 text-center text-xs" style="color: var(--cabinet-wood);">This shelf is waiting for its first spine.</div>`;
+        carousel.innerHTML = `<div class="w-full py-12 text-center text-sm text-sec">No volumes here yet. Tap "+ Add Book / 📷 Scan ISBN" to place one on ${userTitle}'s shelf.</div>`;
         return;
       }
+
+      const spineHeightPattern = [196, 204, 190, 200, 192];
 
       filtered.forEach((book, idx) => {
         const owner = getUserById(book.ownerId);
@@ -1790,6 +1415,7 @@
         const spineEl = document.createElement('div');
         spineEl.className = `book-spine ${idx === activeCarouselIndex ? 'active-spine' : ''}`;
         spineEl.style.backgroundColor = book.spineColor;
+        spineEl.style.height = `${spineHeightPattern[idx % spineHeightPattern.length]}px`;
         spineEl.onclick = () => {
           scrollToSlide(idx);
           inspectBook(book.id);
@@ -1815,26 +1441,20 @@
         const shelfTagLabel = book.shelf || 'Recently Added';
         const carouselFormatCode = getCarouselFormatCode(book.format);
         slide.innerHTML = `
-          <div class="well-box aspect-[2/3] relative rounded-xl overflow-hidden shadow-xl border" style="border-color: var(--border-subtle);">
+          <div class="well-box aspect-[2/3] relative rounded-xl overflow-hidden shadow-lg border" style="border-color: var(--border-subtle);">
             ${imgs.front 
               ? `<img src="${imgs.front}" decoding="async" class="w-full h-full object-cover block" alt="${book.title}" />` 
               : `<div class="font-serif-academia w-full h-full flex items-center justify-center p-4 text-center text-base font-bold text-sec">${book.title}</div>`}
-            <span class="absolute top-2.5 left-2.5 text-[10px] font-semibold px-2.5 py-0.5 rounded-full backdrop-blur-md shadow-sm" style="background-color: var(--bg-surface); color: var(--accent); border: 1px solid var(--border-subtle);">
-              ${shelfTagLabel}
-            </span>
             <span class="absolute top-2.5 right-2.5 text-[10px] font-bold tracking-wider px-2 py-0.5 rounded-full bg-black/75 text-stone-100 backdrop-blur-sm">
               ${carouselFormatCode}
             </span>
-            ${activeUserId === 'all' ? `
-              <span class="absolute bottom-2 left-2 text-[10px] font-medium px-2 py-0.5 rounded-full bg-black/75 text-stone-100 backdrop-blur-sm">
-                ${owner.icon} ${owner.name}
-              </span>
-            ` : ''}
           </div>
-          <div class="pt-2.5 px-1 text-center">
+          <div class="pt-2.5 px-1 text-center space-y-0.5">
             <h4 class="font-serif-academia font-bold text-base truncate leading-snug">${book.title}</h4>
             <p class="text-xs text-sec truncate">${book.author}</p>
-            <p class="text-[10px] text-acc mt-0.5 font-medium">Tap centered cover to inspect jacket →</p>
+            <p class="text-[10px] text-acc font-medium truncate">
+              ${shelfTagLabel}${activeUserId === 'all' ? ` · ${owner.icon} ${owner.name}` : ''}
+            </p>
           </div>
         `;
         carousel.appendChild(slide);
@@ -1956,6 +1576,9 @@
     }
 
     async function deleteCurrentBook() {
+      const book = library.find(b => b.id === activeInspectId);
+      if (book && !confirm(`Remove "${book.title}" from the archive?`)) return;
+
       await Promise.all([
         db.books.delete(activeInspectId),
         db.bookImages.delete(activeInspectId)
@@ -1964,66 +1587,6 @@
       activeCarouselIndex = 0;
       renderLibrary();
       closeInspectModal();
-    }
-
-    async function runArchiveSelfTest() {
-      const testId = '__self_test_book__';
-      try {
-        const rawCanvas = document.createElement('canvas');
-        rawCanvas.width = 400;
-        rawCanvas.height = 300;
-        const rctx = rawCanvas.getContext('2d');
-        rctx.fillStyle = '#e8e2d5';
-        rctx.fillRect(0, 0, 400, 300);
-        rctx.fillStyle = '#5c2d16';
-        rctx.fillRect(60, 40, 280, 220);
-
-        const scannedCanvas = buildDocScannedCanvas(rawCanvas);
-        const fittedSpine = renderCanvasToTargetRatio(scannedCanvas, 'spine', 1, 0, 0);
-        const fittedBack = renderCanvasToTargetRatio(scannedCanvas, 'back', 1, 0, 0);
-
-        await Promise.all([
-          db.books.put({
-            id: testId,
-            ownerId: users[0].id,
-            isbn: '0000000000000',
-            title: '__SelfTest__',
-            author: 'Tester',
-            format: 'physical',
-            shelf: 'TBR',
-            addedAt: Date.now() + 999999999,
-            spineColor: '#5c2d16'
-          }),
-          db.bookImages.put({
-            bookId: testId,
-            front: fittedBack,
-            spine: fittedSpine,
-            back: fittedBack
-          })
-        ]);
-
-        const [readImgs] = await Promise.all([
-          db.bookImages.get(testId),
-          db.books.delete(testId),
-          db.bookImages.delete(testId)
-        ]);
-
-        const ok = Boolean(
-          scannedCanvas.width > 0 &&
-          scannedCanvas.height > 0 &&
-          fittedSpine.startsWith('data:image/jpeg') &&
-          fittedBack.startsWith('data:image/jpeg') &&
-          readImgs &&
-          readImgs.spine === fittedSpine &&
-          readImgs.back === fittedBack
-        );
-
-        console.info('[Bookish Self-Test]', ok ? 'PASSED: Spine, Back Cover & PDF/Doc Scan-Fit verified.' : 'FAILED');
-        return ok;
-      } catch (err) {
-        console.warn('[Bookish Self-Test] Skipped/Error:', err);
-        return false;
-      }
     }
 
     initDatabaseAndApp();
